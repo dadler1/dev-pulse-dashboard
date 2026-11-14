@@ -3,16 +3,16 @@
  "description": "Gate table from the launch checklist.",
  "source": {
   "kind": "file",
-  "url": "/_blob/23e322dcf13ab0cae7e34c0624c50f4b",
+  "url": "/_blob/fe705c0978b19da9c1b551ebd58f11e1",
   "name": "board-game-hangout.json",
   "format": "json"
  },
  "updated": {
-  "at": "2026-11-14T22:22:12Z",
+  "at": "2026-11-14T22:30:00Z",
   "by": "export.py"
  },
  "edit": {
   "via": "claude",
-  "at": "2026-11-14T22:22:56Z"
+  "at": "2026-11-14T22:30:37Z"
  }
 }

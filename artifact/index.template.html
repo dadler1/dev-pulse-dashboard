@@ -188,7 +188,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     <div class="dp-sec"><h2>Needs you</h2><a class="dp-link" href="#waiting">See all <span data-draw="fact" data-field="waitingTotal" data-fmt="int">—</span></a></div>
     <div class="dp-needs" data-draw="needs" id="dp-needs">—</div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-front">—</div>
-    <p class="muted small">“Resolved” tells Claude you have answered an item on its Trello card. It only records your intent: a Claude session reads your comment and does the work later (the scheduled refresh runs three times a day, or tell a session “process resolved items”). It is not instant. The item leaves this list but not the page: it stays in the Resolved block (and in the Waiting table) with its status until you confirm the result; Undo takes back a press made by mistake.</p>
+    <p class="muted small">“Mark as Resolved” tells Claude you have answered an item on its Trello card, and opens the comment box. It only records your intent until you press <b>Send to Claude</b> in that box: that wakes a Claude session, which reads your Trello comment and does the work. Without that second press, the scheduled refresh (three times a day) picks it up, or tell a session “process resolved items”. The item leaves this list but not the page: it stays in the Resolved block (and in the Waiting table) with its status until you confirm the result; Undo takes back a press made by mistake.</p>
 
     <div class="dp-sec"><h2>The detail, by section</h2></div>
     <div class="dp-cards" id="dp-cards">
@@ -285,7 +285,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     <div class="dp-view-h"><h2 id="dp-waiting">Waiting on you</h2>
       <p>Everything that stops until you act: designs to approve, decisions to make and tasks only you can do. Oldest first, so the longest-stuck item is at the top.</p></div>
     <p class="dp-src">Sources: Trello cards named “Daniel:” (a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b>, not live) and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity. The list is the first page of Trello search results.</p>
-    <p class="muted small">Answer an item by writing a comment on its Trello card, then press <b>Resolved</b> (editors only). That records your intent; a Claude session reads your comment and does what it asks later, so it is not instant. <b>The row stays in this table</b> with its status: “Resolved, waiting for Claude”, then “Done by Claude, please confirm” with what was done. Press <b>Undo</b> if you pressed it by mistake, <b>Confirm</b> when the result is right, or <b>Not done</b> to send it back. Only a confirmed item leaves the table.</p>
+    <p class="muted small">Answer an item by writing a comment on its Trello card, then press <b>Mark as Resolved</b> (editors only). That records your intent and opens the comment box: press <b>Send to Claude</b> there and a Claude session starts within seconds, reads your Trello comment and does what it asks. <b>The row stays in this table</b> with its status: “Resolved, waiting for Claude”, then “Done by Claude, please confirm” with what was done. Press <b>Undo</b> if you pressed it by mistake (before pressing Send to Claude), <b>Confirm</b> when the result is right, or <b>Not done</b> to send it back. Only a confirmed item leaves the table.</p>
     <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,cards|Ticket|cards,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
   </section>
@@ -394,8 +394,8 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
       <li>Ask Claude to refresh Dev Pulse: it uploads the new files here. The “as of” stamps at the top then change.</li>
     </ol>
     <p class="muted small">The full steps are in <code>README.md</code> and <code>docs/dashboard.md</code> in the Dev Pulse repo.</p>
-    <h3>The Resolved button</h3>
-    <p>Each item that waits on you has a <b>Resolved</b> button (editors of this page only; everyone else sees the state). Write your answer as a comment on the item's Trello card, then press it. The press saves a shared record (<code>resolved</code> in this page's own database), and everyone who has the page open sees it. <b>It only records your intent.</b> The item stays visible all the way through: in “Waiting on you” its row shows <b>Resolved, waiting for Claude</b> (press <b>Undo</b> if that was a mistake); a Claude session later reads your comment on the card (only your own, never anyone else's), does what it asks (updates or completes the card, opens follow-up cards) and records a one-line account of what it did, and the row then shows <b>Done by Claude, please confirm</b> with that account. Only when you press <b>Confirm</b> does the item leave the list (<b>Not done</b> sends it back to Claude). Claude runs when a session runs: the scheduled refresh three times a day, or when you tell a session “process resolved items”, so none of this is instant. If your comment is unclear, Claude does not guess: the row shows <b>Claude has a question</b> and the item stays open.</p>
+    <h3>The Mark as Resolved button</h3>
+    <p>Each item that waits on you has a <b>Mark as Resolved</b> button (editors of this page only; everyone else sees the state). Write your answer as a comment on the item's Trello card, then press it. The press saves a shared record (<code>resolved</code> in this page's own database), which everyone who has the page open sees, and opens the comment box. <b>It only records your intent until you press Send to Claude in that box</b>, which wakes a watching Claude session; if you skip that, the scheduled refresh picks it up (three times a day). The item stays visible all the way through: in “Waiting on you” its row shows <b>Resolved, waiting for Claude</b> (press <b>Undo</b> if that was a mistake); a Claude session later reads your comment on the card (only your own, never anyone else's), does what it asks (updates or completes the card, opens follow-up cards) and records a one-line account of what it did, and the row then shows <b>Done by Claude, please confirm</b> with that account. Only when you press <b>Confirm</b> does the item leave the list (<b>Not done</b> sends it back to Claude). Claude starts when it is sent the comment (seconds), at the scheduled refresh (three times a day) or when you tell a session “process resolved items”. If your comment is unclear, Claude does not guess: the row shows <b>Claude has a question</b> and the item stays open.</p>
     <h3>Ticket links</h3>
     <p>Rows that list work have a Ticket column. A <b>#number</b> is a link to the Trello card (opens in a new tab). Where no card was found, the row says “no ticket card yet” and shows the pack or report path as plain text you can copy. Links come from a recorded read of the Backlog list (<span data-draw="fact" data-field="linksCards" data-fmt="int">—</span> cards, read <span data-draw="fact" data-field="linksReadOn" data-fmt="date">—</span>), matched by request number, pack name and report file name. The match is by those names, so a card that does not name its request or pack shows as “no ticket card yet”.</p>
     <h3>Add a project</h3>
@@ -493,18 +493,30 @@ const confirmResolved = (row) => writeRec(row, (ref) => ref.update({ status: 'co
 const reopenResolved = (row) => writeRec(row, (ref, rec) => ref.set(newRecord(row, { reopenedAt: new Date().toISOString(), previousAccount: rec && rec.account ? String(rec.account).slice(0, 280) : null })));
 function mkBtn(label, title, handler, busy) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'dp-btn'; b.textContent = busy ? 'Saving…' : label; b.disabled = !!busy; b.title = title;
-  b.addEventListener('click', handler); return b;
+  b.addEventListener('click', (ev) => handler(ev)); return b;
+}
+/* After a Mark as Resolved press, open the page's comment box (the shell's own composer) on the list the button sits in, so that
+   Daniel can press "Send to Claude" there: a comment sent to Claude wakes the watching session at once, with no polling.
+   The page posts nothing itself (this artifact only has the comment-box capability). If the box cannot open, the status text still
+   says what to do. */
+async function openCommentBox(ev) {
+  try {
+    const host = ev && ev.currentTarget && ev.currentTarget.closest ? (ev.currentTarget.closest('[data-draw]') || ev.currentTarget) : null;
+    if (!host) return;
+    const c = await claude.use('comments'); if (!c || !c.openComposer) return;
+    await c.openComposer({ element: host });
+  } catch (e) {}
 }
 /* The buttons for one item, by state. Editors only; everyone else sees the status but no buttons. */
 function actionButtons(row) {
   if (!RES.db || !RES.canEdit) return null;
   const rec = recFor(row.id); const busy = RES.busy.has(resDocId(cur(), row.id));
   const box = document.createElement('span'); box.className = 'dp-acts';
-  if (!rec || rec.status === 'needs_answer') box.appendChild(mkBtn(rec ? 'Resolved again' : 'Resolved', 'Records that you have answered this on its Trello card. Claude acts on it when a session next runs. The item stays in this list until you confirm the result.', () => markResolved(row), busy));
+  if (!rec || rec.status === 'needs_answer') box.appendChild(mkBtn(rec ? 'Mark as Resolved again' : 'Mark as Resolved', 'Records that you have answered this on its Trello card, then opens the comment box: press Send to Claude there so Claude processes it now. The item stays in this list until you confirm the result.', (ev) => { openCommentBox(ev); markResolved(row); }, busy));
   else if (rec.status === 'pending') box.appendChild(mkBtn('Undo', 'Pressed by mistake? This takes the Resolved mark back off, before Claude has acted on it.', () => undoResolved(row), busy));
   else if (rec.status === 'processed') {
     box.appendChild(mkBtn('Confirm', 'Confirms the work is really done. The item then leaves this list.', () => confirmResolved(row), busy));
-    box.appendChild(mkBtn('Not done', 'Sends it back to Claude as Resolved again.', () => reopenResolved(row), busy));
+    box.appendChild(mkBtn('Not done', 'Sends it back to Claude as Resolved again. Then press Send to Claude in the comment box that opens.', (ev) => { openCommentBox(ev); reopenResolved(row); }, busy));
   } else return null;
   return box;
 }
@@ -520,7 +532,7 @@ function statusCell(td, row) {
   if (!rec) { pill('mute', 'Open'); return; }
   if (rec.status === 'pending') {
     pill('warn', 'Resolved, waiting for Claude');
-    note('Marked ' + dayWords(rec.clickedAt) + ' by ' + whoWords(rec.by) + (rec.reopenedAt ? ' (sent back)' : '') + '. Claude acts on it the next time a session runs; the item stays here until you confirm the result.');
+    note('Marked ' + dayWords(rec.clickedAt) + ' by ' + whoWords(rec.by) + (rec.reopenedAt ? ' (sent back)' : '') + '. Claude starts when you press Send to Claude in the comment box (or a session runs the scheduled refresh); the item stays here until you confirm the result.');
   } else if (rec.status === 'processed') {
     pill('ok', 'Done by Claude, please confirm');
     note(String(rec.account || 'Processed.').slice(0, 300) + (Array.isArray(rec.flagged) && rec.flagged.length ? ' (Ignored ' + rec.flagged.length + ' comment(s) by someone else.)' : ''));
@@ -745,7 +757,7 @@ dash.draw('resolvedlist', (el) => {
     const ul = document.createElement('ul'); recs.forEach((r) => ul.appendChild(line(r, textFor(r)))); wrap.appendChild(ul);
   };
   if (active.length) block('Resolved, not yet confirmed', active, (r) => r.status === 'pending'
-    ? 'marked ' + dayWords(r.clickedAt) + ' by ' + whoWords(r.by) + '; waiting for Claude to process.'
+    ? 'marked ' + dayWords(r.clickedAt) + ' by ' + whoWords(r.by) + '; waiting for Claude. Press Send to Claude in the comment box to start it now.'
     : 'Claude says: ' + String(r.account || 'done').slice(0, 300) + (Array.isArray(r.flagged) && r.flagged.length ? ' (Ignored ' + r.flagged.length + ' comment(s) by someone else.)' : '') + ' Please confirm it, or send it back.');
   if (done.length) block('Confirmed in the last ' + RES_DAYS + ' days', done, (r) => 'confirmed ' + dayWords(r.confirmedAt) + ' by ' + whoWords(r.confirmedBy) + (r.account ? ': ' + String(r.account).slice(0, 200) : '.'));
   el.replaceChildren(wrap);

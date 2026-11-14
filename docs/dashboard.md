@@ -49,16 +49,16 @@ Each row that lists work has a Ticket column: `#number` links to the Trello card
 2. Run `python links_from_trello.py <project-id> <saved page file> ... --read-on <date>`. It keeps only number, name, url and the references found in names and descriptions, and writes `links/<project-id>.json`.
 3. Run the export (rows are matched by requirement id, pack slug, review file name and gate id; a card that names none of those shows as "no ticket card yet", and nothing is guessed).
 
-## The Resolved button
+## The Mark as Resolved button
 
-For each item in "Needs you" and "Waiting on you", an editor of the artifact sees a **Resolved** button. Daniel's workflow: answer on the Trello card (a comment), then press it. The page writes `resolved/<project>__<item>` in the artifact's database (status `pending`; only an editor can write there). **This only records intent, and the item never disappears.** In "Waiting on you" the row stays with its status:
+For each item in "Needs you" and "Waiting on you", an editor of the artifact sees a **Mark as Resolved** button. Daniel's workflow: answer on the Trello card (a comment), then press it. The page writes `resolved/<project>__<item>` in the artifact's database (status `pending`; only an editor can write there). **This only records intent, and the item never disappears.** In "Waiting on you" the row stays with its status:
 
 1. **Resolved, waiting for Claude**: the item also shows in the "Resolved, not yet confirmed" block on the front page. **Undo** (pressed by mistake) deletes the record.
 2. A Claude session processes pending records ([process-resolved.md](process-resolved.md)): it reads Daniel's own comment on the card, does what it asks and records a one-line account. The row shows **Done by Claude, please confirm** with that account.
 3. Daniel presses **Confirm** (status `confirmed`; the item leaves the table, and the account stays in the "Confirmed in the last 7 days" lines) or **Not done** (back to pending for Claude).
 4. If the comment is unclear Claude records a question (`needs_answer`): the row shows **Claude has a question** and stays open.
 
-Processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items". The export drops only confirmed items (`resolved/<id>.json`, copied from the confirmed records during a refresh).
+Pressing the button also opens the claude.ai comment box on the list: Daniel presses **Send to Claude** there, which wakes a watching session within seconds (no polling; see [process-resolved.md](process-resolved.md), "How a session gets started"). Without that second press, processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items". The page cannot send the comment itself: this artifact only has the comment-box capability. The export drops only confirmed items (`resolved/<id>.json`, copied from the confirmed records during a refresh).
 
 ## Add a project
 
