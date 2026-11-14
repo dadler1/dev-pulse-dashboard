@@ -11,7 +11,7 @@ Dev Pulse is a private page (a Claude Artifact, title "Dev Pulse") that shows wh
 | `export.py` | Reads each project in the registry and writes `out/<id>.json` and `out/projects.json`. Read-only on the game repo; no network; no secrets. |
 | `projects.json` | The registry, one entry per game project. |
 | `links/<id>.json`, `links_from_trello.py` | Trello card links for the Ticket columns, and the script that builds that file from saved Trello reads. |
-| `resolved/<id>.json` | Mirror of items a Claude session has processed after a Resolved click; the export drops them from "Waiting on you". |
+| `resolved/<id>.json` | Mirror of items Daniel has confirmed after a Resolved click; the export drops them from "Waiting on you". |
 | `player-notes/<id>.json` | Plain-words sentence per requirement id (lives here, not in the game repo). |
 | `build_artifact.py` | Turns `artifact/index.template.html` and `artifact/asset-urls.json` into the store documents in `artifact/store/`. |
 | `artifact/` | The page template, the uploaded-file urls, and the generated store documents. |
@@ -51,7 +51,14 @@ Each row that lists work has a Ticket column: `#number` links to the Trello card
 
 ## The Resolved button
 
-For each item in "Needs you" and "Waiting on you", an editor of the artifact sees a **Resolved** button. Daniel's workflow: answer on the Trello card (a comment), then press it. The page writes `resolved/<project>__<item>` in the artifact's database (status `pending`; only an editor can write there), the item moves at once to a muted line "resolved, waiting for Claude to process" for everyone with the page open. **This only records intent.** A Claude session processes pending records ([docs/process-resolved.md](process-resolved.md)): it reads Daniel's comment (only his own account's, never anyone else's), does what it asks, and sets the record to `processed` with a one-line account, which the page shows for 7 days. If the comment is unclear it sets `needs_answer` and the item returns to "Needs you" with the question. The export drops processed items (`resolved/<id>.json`). Processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items".
+For each item in "Needs you" and "Waiting on you", an editor of the artifact sees a **Resolved** button. Daniel's workflow: answer on the Trello card (a comment), then press it. The page writes `resolved/<project>__<item>` in the artifact's database (status `pending`; only an editor can write there). **This only records intent, and the item never disappears.** In "Waiting on you" the row stays with its status:
+
+1. **Resolved, waiting for Claude**: the item also shows in the "Resolved, not yet confirmed" block on the front page. **Undo** (pressed by mistake) deletes the record.
+2. A Claude session processes pending records ([process-resolved.md](process-resolved.md)): it reads Daniel's own comment on the card, does what it asks and records a one-line account. The row shows **Done by Claude, please confirm** with that account.
+3. Daniel presses **Confirm** (status `confirmed`; the item leaves the table, and the account stays in the "Confirmed in the last 7 days" lines) or **Not done** (back to pending for Claude).
+4. If the comment is unclear Claude records a question (`needs_answer`): the row shows **Claude has a question** and stays open.
+
+Processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items". The export drops only confirmed items (`resolved/<id>.json`, copied from the confirmed records during a refresh).
 
 ## Add a project
 

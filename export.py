@@ -9,7 +9,7 @@ resolved against that project's `repo` (an absolute path, or relative to this
 folder), except `playerNotes`, which is resolved against this folder
 (player-notes/<id>.json). Writes out/<project-id>.json and out/projects.json
 here. Also reads links/<id>.json (Trello card links, written by links_from_trello.py) and
-resolved/<id>.json (items a Claude session has processed after Daniel clicked Resolved); both live
+resolved/<id>.json (items Daniel has confirmed after a Resolved click and Claude's processing); both live
 in this repo. Read-only on the project repo; no network; no secrets. A path that is missing from the registry or the disk only hides the
 section it feeds (the snapshot's `sections` says which are present).
 """
@@ -537,7 +537,7 @@ def export_project(reg, p):
     hub = read_json(rp("creatorHubSnapshot")) if p.get("creatorHubSnapshot") else None
 
     links = Links(read_json(os.path.join(HERE, "links", p["id"] + ".json")))
-    done = {x["id"] for x in (read_json(os.path.join(HERE, "resolved", p["id"] + ".json")) or {}).get("items", []) if x.get("status") == "processed"}
+    done = {x["id"] for x in (read_json(os.path.join(HERE, "resolved", p["id"] + ".json")) or {}).get("items", []) if x.get("status") == "confirmed"}
     waiting = []
     if tr:
         for c in tr.get("cards", []):
@@ -547,7 +547,7 @@ def export_project(reg, p):
     led_raw = read_json(rp("ledger")) if p.get("ledger") else None
     link = link_packs(packs, led_raw)
     waiting += waiting_from_packs(packs, link)
-    waiting = [w for w in waiting if w["id"] not in done]  # processed after a Resolved click: dropped from the list
+    waiting = [w for w in waiting if w["id"] not in done]  # confirmed by Daniel after a Resolved click: dropped from the list
     waiting.sort(key=lambda w: -(w["ageDays"] if w["ageDays"] is not None else -1))
 
     snap["git"] = g
@@ -556,7 +556,7 @@ def export_project(reg, p):
     snap["inFlight"] = {"fromPacks": inflight_from_packs(packs, link), "fromProgress": prog}
     snap["waiting"] = {"items": waiting, "trelloReadOn": tr.get("readOn") if tr else None}
     snap["live"] = live
-    snap["resolvedProcessed"] = sorted(done)
+    snap["resolvedConfirmed"] = sorted(done)
     snap["reviews"] = rev
     snap["launch"] = launch
     snap["select"] = hub.get("select") if hub else None

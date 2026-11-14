@@ -118,6 +118,12 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
 .dp-resolved li { padding: 4px 0; line-height: 1.4; }
 .dp-resolved .h { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); margin-bottom: 2px; }
 .dp-resolved .err { color: var(--color-bad); }
+.dp-resolved li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--cds-gap-sm); }
+.dp-resolved li .b { flex: 1 1 260px; min-width: 0; }
+.dp-acts { display: inline-flex; gap: var(--cds-gap-xs); flex-wrap: wrap; }
+.dp-stnote { margin-top: 3px; max-width: 46ch; white-space: normal; }
+.dp-resolved { color: var(--color-fg); }
+.dp-resolved li .b a { color: inherit; }
 [data-dash-source-state=refreshing] { opacity: .55; }
 @media (prefers-reduced-motion: no-preference) { a.dp-tile, a.dp-card, .dp-pill { transition: background var(--cds-dur-slow) var(--cds-ease-out); } }
 @media (max-width: 460px) { .dp-title { font-size: 1.3rem; } .dp-tile .big { font-size: 2rem; } .dp-proj { margin-left: 0; } }
@@ -182,7 +188,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     <div class="dp-sec"><h2>Needs you</h2><a class="dp-link" href="#waiting">See all <span data-draw="fact" data-field="waitingTotal" data-fmt="int">—</span></a></div>
     <div class="dp-needs" data-draw="needs" id="dp-needs">—</div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-front">—</div>
-    <p class="muted small">“Resolved” tells Claude you have answered an item on its Trello card. It only records your intent: a Claude session reads your comment and does the work later (the scheduled refresh runs three times a day, or tell a session “process resolved items”). It is not instant, and until then the item sits in the Resolved line, not gone.</p>
+    <p class="muted small">“Resolved” tells Claude you have answered an item on its Trello card. It only records your intent: a Claude session reads your comment and does the work later (the scheduled refresh runs three times a day, or tell a session “process resolved items”). It is not instant. The item leaves this list but not the page: it stays in the Resolved block (and in the Waiting table) with its status until you confirm the result; Undo takes back a press made by mistake.</p>
 
     <div class="dp-sec"><h2>The detail, by section</h2></div>
     <div class="dp-cards" id="dp-cards">
@@ -279,8 +285,8 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     <div class="dp-view-h"><h2 id="dp-waiting">Waiting on you</h2>
       <p>Everything that stops until you act: designs to approve, decisions to make and tasks only you can do. Oldest first, so the longest-stuck item is at the top.</p></div>
     <p class="dp-src">Sources: Trello cards named “Daniel:” (a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b>, not live) and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity. The list is the first page of Trello search results.</p>
-    <p class="muted small">Answer an item by writing a comment on its Trello card, then press <b>Resolved</b> here (editors only). That records your intent for Claude; a Claude session reads your comment and does what it asks later, so it is not instant. Items you have resolved move to the dashed list below the table until Claude has processed them.</p>
-    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-hide-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,cards|Ticket|cards,_resolve|Mark|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
+    <p class="muted small">Answer an item by writing a comment on its Trello card, then press <b>Resolved</b> (editors only). That records your intent; a Claude session reads your comment and does what it asks later, so it is not instant. <b>The row stays in this table</b> with its status: “Resolved, waiting for Claude”, then “Done by Claude, please confirm” with what was done. Press <b>Undo</b> if you pressed it by mistake, <b>Confirm</b> when the result is right, or <b>Not done</b> to send it back. Only a confirmed item leaves the table.</p>
+    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,cards|Ticket|cards,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
   </section>
 
@@ -389,7 +395,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     </ol>
     <p class="muted small">The full steps are in <code>README.md</code> and <code>docs/dashboard.md</code> in the Dev Pulse repo.</p>
     <h3>The Resolved button</h3>
-    <p>Each item that waits on you has a <b>Resolved</b> button (editors of this page only; everyone else sees the state). Write your answer as a comment on the item's Trello card, then press it. The press saves a shared record (<code>resolved</code> in this page's own database): the item moves from “Needs you” to the dashed Resolved line at once, for everyone who has the page open. <b>It only records your intent.</b> A Claude session later reads your comment on the card (only your own, never anyone else's), does what it asks (updates or completes the card, opens follow-up cards) and marks the record processed with a one-line account of what it did. That happens when a session runs: the scheduled refresh three times a day, or when you tell a session “process resolved items”. If your comment is unclear, Claude does not guess: the item comes back in “Needs you” with its question.</p>
+    <p>Each item that waits on you has a <b>Resolved</b> button (editors of this page only; everyone else sees the state). Write your answer as a comment on the item's Trello card, then press it. The press saves a shared record (<code>resolved</code> in this page's own database), and everyone who has the page open sees it. <b>It only records your intent.</b> The item stays visible all the way through: in “Waiting on you” its row shows <b>Resolved, waiting for Claude</b> (press <b>Undo</b> if that was a mistake); a Claude session later reads your comment on the card (only your own, never anyone else's), does what it asks (updates or completes the card, opens follow-up cards) and records a one-line account of what it did, and the row then shows <b>Done by Claude, please confirm</b> with that account. Only when you press <b>Confirm</b> does the item leave the list (<b>Not done</b> sends it back to Claude). Claude runs when a session runs: the scheduled refresh three times a day, or when you tell a session “process resolved items”, so none of this is instant. If your comment is unclear, Claude does not guess: the row shows <b>Claude has a question</b> and the item stays open.</p>
     <h3>Ticket links</h3>
     <p>Rows that list work have a Ticket column. A <b>#number</b> is a link to the Trello card (opens in a new tab). Where no card was found, the row says “no ticket card yet” and shows the pack or report path as plain text you can copy. Links come from a recorded read of the Backlog list (<span data-draw="fact" data-field="linksCards" data-fmt="int">—</span> cards, read <span data-draw="fact" data-field="linksReadOn" data-fmt="date">—</span>), matched by request number, pack name and report file name. The match is by those names, so a card that does not name its request or pack shows as “no ticket card yet”.</p>
     <h3>Add a project</h3>
@@ -449,40 +455,79 @@ route();
 });
 
 /* ---- Resolved flow: shared records in this page's own database, collection resolved/<project>__<item>.
-   Only an editor writes them (the artifact's db rules); everyone who can open the page reads them. ---- */
+   Only an editor writes them (the artifact's db rules); everyone who can open the page reads them.
+   States: none (open) -> pending (Resolved pressed, waiting for Claude) -> processed (Claude did it, waiting for Daniel's
+   confirmation) -> confirmed (Daniel confirmed; the row leaves). needs_answer: Claude asked a question; the item is open again.
+   Undo (while pending) deletes the record; "Not done" (while processed) sends it back to pending. ---- */
 const RES = { db: null, user: null, canEdit: false, me: null, recs: new Map(), names: {}, busy: new Set(), err: '' };
 const RES_DAYS = 7;
 const safeId = (s) => String(s).replace(/[^A-Za-z0-9_.~:@+-]/g, '_').slice(0, 150);
 const resDocId = (pid, itemId) => safeId(pid) + '__' + safeId(itemId);
 const recFor = (itemId) => RES.recs.get(resDocId(cur(), itemId)) || null;
-const hiddenByRecord = (itemId) => { const r = recFor(itemId); return !!r && r.status !== 'needs_answer'; };
+const isConfirmed = (itemId) => { const r = recFor(itemId); return !!r && r.status === 'confirmed'; };
+const inProgress = (itemId) => { const r = recFor(itemId); return !!r && (r.status === 'pending' || r.status === 'processed'); };
 function redrawResolved() { ['needs', 'tbl', 'resolvedlist'].forEach((n) => { try { dash.draw(n); } catch (e) {} }); }
 function whoWords(by) { return by && by === RES.me ? 'you' : (RES.names[by] || 'a teammate'); }
 const dayWords = (iso) => (iso ? format(iso, 'date') : '');
-async function markResolved(row) {
+function newRecord(row, extra) {
+  const m = /^trello-(\d+)$/.exec(String(row.id));
+  const c = asList(row.cards)[0] || null;
+  return Object.assign({
+    projectId: cur(), itemId: String(row.id), kind: m ? 'card' : 'pack', title: String(row.title || row.id).slice(0, 240),
+    cardN: m ? Number(m[1]) : (c ? c.n : null), cardUrl: TRELLO.test(row.url || '') ? row.url : (c && TRELLO.test(c.url || '') ? c.url : null),
+    clickedAt: new Date().toISOString(), by: RES.me, status: 'pending',
+  }, extra || {});
+}
+async function writeRec(row, fn) {
   if (!RES.db || !RES.canEdit) return;
   const docId = resDocId(cur(), row.id);
   if (RES.busy.has(docId)) return;
   RES.busy.add(docId); RES.err = ''; redrawResolved();
-  const m = /^trello-(\d+)$/.exec(String(row.id));
-  const c = (Array.isArray(row.cards) && row.cards[0]) || null;
-  const rec = {
-    projectId: cur(), itemId: String(row.id), kind: m ? 'card' : 'pack', title: String(row.title || row.id).slice(0, 240),
-    cardN: m ? Number(m[1]) : (c ? c.n : null), cardUrl: (row.url && /^https:\/\/trello\.com\//.test(row.url)) ? row.url : (c && c.url) || null,
-    clickedAt: new Date().toISOString(), by: RES.me, status: 'pending',
-  };
-  try { await RES.db.doc('resolved/' + docId).set(rec); }
-  catch (e) { RES.err = 'Could not save the Resolved mark' + (e && e.code ? ' (' + e.code + ')' : '') + '. Nothing was changed.'; }
+  try { await fn(RES.db.doc('resolved/' + docId), recFor(row.id)); }
+  catch (e) { RES.err = 'Could not save that change' + (e && e.code ? ' (' + e.code + ')' : '') + '. Nothing was changed.'; }
   RES.busy.delete(docId); redrawResolved();
 }
-function resolveButton(row) {
+const markResolved = (row) => writeRec(row, (ref) => ref.set(newRecord(row)));
+const undoResolved = (row) => writeRec(row, (ref) => ref.delete());
+const confirmResolved = (row) => writeRec(row, (ref) => ref.update({ status: 'confirmed', confirmedAt: new Date().toISOString(), confirmedBy: RES.me }));
+const reopenResolved = (row) => writeRec(row, (ref, rec) => ref.set(newRecord(row, { reopenedAt: new Date().toISOString(), previousAccount: rec && rec.account ? String(rec.account).slice(0, 280) : null })));
+function mkBtn(label, title, handler, busy) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'dp-btn'; b.textContent = busy ? 'Saving…' : label; b.disabled = !!busy; b.title = title;
+  b.addEventListener('click', handler); return b;
+}
+/* The buttons for one item, by state. Editors only; everyone else sees the status but no buttons. */
+function actionButtons(row) {
   if (!RES.db || !RES.canEdit) return null;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'dp-btn';
-  const busy = RES.busy.has(resDocId(cur(), row.id));
-  b.textContent = busy ? 'Saving…' : (recFor(row.id) ? 'Resolved again' : 'Resolved'); b.disabled = busy;
-  b.title = 'Records that you have answered this on its Trello card. Claude acts on it when a session next runs.';
-  b.addEventListener('click', () => markResolved(row));
-  return b;
+  const rec = recFor(row.id); const busy = RES.busy.has(resDocId(cur(), row.id));
+  const box = document.createElement('span'); box.className = 'dp-acts';
+  if (!rec || rec.status === 'needs_answer') box.appendChild(mkBtn(rec ? 'Resolved again' : 'Resolved', 'Records that you have answered this on its Trello card. Claude acts on it when a session next runs. The item stays in this list until you confirm the result.', () => markResolved(row), busy));
+  else if (rec.status === 'pending') box.appendChild(mkBtn('Undo', 'Pressed by mistake? This takes the Resolved mark back off, before Claude has acted on it.', () => undoResolved(row), busy));
+  else if (rec.status === 'processed') {
+    box.appendChild(mkBtn('Confirm', 'Confirms the work is really done. The item then leaves this list.', () => confirmResolved(row), busy));
+    box.appendChild(mkBtn('Not done', 'Sends it back to Claude as Resolved again.', () => reopenResolved(row), busy));
+  } else return null;
+  return box;
+}
+/* A row for a record whose item is no longer in the snapshot (the next export dropped it before it was confirmed). */
+function rowFromRecord(r) {
+  return { id: r.itemId, title: r.title, kind: 'task', ageDays: null, url: r.cardUrl || '', cards: r.cardN && r.cardUrl ? [{ n: r.cardN, name: r.title, url: r.cardUrl }] : [], path: '' };
+}
+/* The status of one item as words, for the Status column. */
+function statusCell(td, row) {
+  const rec = recFor(row.id);
+  const pill = (cls, txt) => { const p = document.createElement('span'); p.className = 'dp-pill ' + cls; p.textContent = txt; td.appendChild(p); };
+  const note = (txt) => { const d = document.createElement('div'); d.className = 'dp-stnote muted small'; d.textContent = txt; td.appendChild(d); };
+  if (!rec) { pill('mute', 'Open'); return; }
+  if (rec.status === 'pending') {
+    pill('warn', 'Resolved, waiting for Claude');
+    note('Marked ' + dayWords(rec.clickedAt) + ' by ' + whoWords(rec.by) + (rec.reopenedAt ? ' (sent back)' : '') + '. Claude acts on it the next time a session runs; the item stays here until you confirm the result.');
+  } else if (rec.status === 'processed') {
+    pill('ok', 'Done by Claude, please confirm');
+    note(String(rec.account || 'Processed.').slice(0, 300) + (Array.isArray(rec.flagged) && rec.flagged.length ? ' (Ignored ' + rec.flagged.length + ' comment(s) by someone else.)' : ''));
+  } else if (rec.status === 'needs_answer') {
+    pill('bad', 'Claude has a question');
+    note(String(rec.needsAnswer || 'What did you mean?').slice(0, 300));
+  } else pill('mute', 'Open');
 }
 function asList(v) { if (Array.isArray(v)) return v; if (typeof v === 'string' && v.charAt(0) === '[') { try { return JSON.parse(v); } catch (e) {} } return []; }
 const TRELLO = /^https:\/\/trello\.com\//;
@@ -644,13 +689,15 @@ function noSnapshot(el, g) {
   placeholder(el, 'No data for this project in the snapshot yet. Run the export and upload the file.');
 }
 
-/* The five most urgent things waiting on Daniel, one line each. Items he has marked Resolved leave this list for the Resolved line. */
+/* The five most urgent open things waiting on Daniel, one line each. Items he has marked Resolved are not lost: they stay in
+   the Resolved block below (and in the Waiting table) with their status until he confirms the result. */
 dash.draw('needs', (el) => {
   const id = dsId('waiting'); const g = dash.data(id);
   if (!ok(g)) { noSnapshot(el, g); return; }
   const all = g.data.slice().sort((a, b) => (b.ageDays == null ? -1 : b.ageDays) - (a.ageDays == null ? -1 : a.ageDays));
-  const rows = all.filter((r) => !hiddenByRecord(r.id)).slice(0, 5);
-  if (!rows.length) { placeholder(el, all.length ? 'Everything left in this snapshot is marked Resolved and waiting for Claude.' : 'Nothing is waiting on you.'); return; }
+  const open = all.filter((r) => !isConfirmed(r.id) && !inProgress(r.id));
+  const rows = open.slice(0, 5);
+  if (!rows.length) { placeholder(el, all.length ? 'Nothing new waits on you: everything left is marked Resolved, in the list below.' : 'Nothing is waiting on you.'); return; }
   const ul = document.createElement('ul');
   rows.forEach((r) => {
     const li = document.createElement('li');
@@ -662,7 +709,7 @@ dash.draw('needs', (el) => {
     li.appendChild(t);
     if (!href) { const none = document.createElement('span'); none.className = 'age'; none.textContent = 'no ticket card yet'; li.appendChild(none); }
     const age = document.createElement('span'); age.className = 'age'; age.textContent = r.ageDays == null ? '' : r.ageDays + ' d'; li.appendChild(age);
-    const btn = resolveButton(r); if (btn) li.appendChild(btn);
+    const btn = actionButtons(r); if (btn) li.appendChild(btn);
     const rec = recFor(r.id);
     if (rec && rec.status === 'needs_answer') { const n = document.createElement('span'); n.className = 'note'; n.textContent = 'Claude asked: ' + String(rec.needsAnswer || 'what did you mean?').slice(0, 300); li.appendChild(n); }
     ul.appendChild(li);
@@ -671,35 +718,36 @@ dash.draw('needs', (el) => {
   el.replaceChildren(ul);
 });
 
-/* The Resolved line: what Daniel marked, waiting for Claude, and what Claude has processed lately. */
+/* The Resolved block: what Daniel marked and where it stands (waiting for Claude, done and waiting for his confirmation),
+   plus what he confirmed lately. Nothing leaves without a trace. */
 dash.draw('resolvedlist', (el) => {
   const pid = cur();
   const now = Date.now();
-  const recs = [...RES.recs.values()].filter((r) => r && r.projectId === pid && (r.status === 'pending' || r.status === 'processed'))
-    .filter((r) => r.status === 'pending' || !r.processedAt || now - new Date(r.processedAt).getTime() < RES_DAYS * 86400000)
-    .sort((a, b) => String(b.clickedAt).localeCompare(String(a.clickedAt)));
-  if (!recs.length && !RES.err) { el.replaceChildren(); return; }
+  const all = [...RES.recs.values()].filter((r) => r && r.projectId === pid);
+  const active = all.filter((r) => r.status === 'pending' || r.status === 'processed')
+    .sort((a, b) => (a.status === b.status ? String(b.clickedAt).localeCompare(String(a.clickedAt)) : (a.status === 'processed' ? -1 : 1)));
+  const done = all.filter((r) => r.status === 'confirmed' && (!r.confirmedAt || now - new Date(r.confirmedAt).getTime() < RES_DAYS * 86400000))
+    .sort((a, b) => String(b.confirmedAt).localeCompare(String(a.confirmedAt)));
+  if (!active.length && !done.length && !RES.err) { el.replaceChildren(); return; }
   const wrap = document.createDocumentFragment();
   if (RES.err) { const p = document.createElement('div'); p.className = 'err'; p.textContent = RES.err; wrap.appendChild(p); }
-  if (recs.length) {
-    const h = document.createElement('div'); h.className = 'h'; h.textContent = 'Resolved'; wrap.appendChild(h);
-    const ul = document.createElement('ul');
-    recs.forEach((r) => {
-      const li = document.createElement('li');
-      const title = document.createElement('span');
-      if (TRELLO.test(r.cardUrl || '')) { const a = document.createElement('a'); a.href = r.cardUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = r.title; title.appendChild(a); } else { title.textContent = r.title; }
-      li.appendChild(title);
-      const st = document.createElement('span');
-      if (r.status === 'pending') st.textContent = ' — resolved ' + dayWords(r.clickedAt) + ' by ' + whoWords(r.by) + ', waiting for Claude to process';
-      else st.textContent = ' — processed ' + dayWords(r.processedAt) + ': ' + String(r.account || 'done').slice(0, 300);
-      li.appendChild(st);
-      if (r.status === 'processed' && Array.isArray(r.flagged) && r.flagged.length) {
-        const f = document.createElement('div'); f.textContent = 'Ignored ' + r.flagged.length + ' comment(s) by someone other than you on this card.'; li.appendChild(f);
-      }
-      ul.appendChild(li);
-    });
-    wrap.appendChild(ul);
-  }
+  const line = (r, text) => {
+    const li = document.createElement('li');
+    const body = document.createElement('span'); body.className = 'b';
+    if (TRELLO.test(r.cardUrl || '')) { const a = document.createElement('a'); a.href = r.cardUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = r.title; body.appendChild(a); } else { body.appendChild(document.createTextNode(r.title)); }
+    body.appendChild(document.createTextNode(' — ' + text));
+    li.appendChild(body);
+    if (r.status === 'pending' || r.status === 'processed') { const btn = actionButtons(rowFromRecord(r)); if (btn) li.appendChild(btn); }
+    return li;
+  };
+  const block = (head, recs, textFor) => {
+    const h = document.createElement('div'); h.className = 'h'; h.textContent = head; wrap.appendChild(h);
+    const ul = document.createElement('ul'); recs.forEach((r) => ul.appendChild(line(r, textFor(r)))); wrap.appendChild(ul);
+  };
+  if (active.length) block('Resolved, not yet confirmed', active, (r) => r.status === 'pending'
+    ? 'marked ' + dayWords(r.clickedAt) + ' by ' + whoWords(r.by) + '; waiting for Claude to process.'
+    : 'Claude says: ' + String(r.account || 'done').slice(0, 300) + (Array.isArray(r.flagged) && r.flagged.length ? ' (Ignored ' + r.flagged.length + ' comment(s) by someone else.)' : '') + ' Please confirm it, or send it back.');
+  if (done.length) block('Confirmed in the last ' + RES_DAYS + ' days', done, (r) => 'confirmed ' + dayWords(r.confirmedAt) + ' by ' + whoWords(r.confirmedBy) + (r.account ? ': ' + String(r.account).slice(0, 200) : '.'));
   el.replaceChildren(wrap);
 });
 
@@ -797,8 +845,9 @@ dash.draw('tbl', (el) => {
   if (!ok(g)) { noSnapshot(el, g); return; }
   const cols = parseCols(el.getAttribute('data-cols'));
   const key = el.getAttribute('data-key');
-  const hideRes = el.getAttribute('data-hide-resolved') === '1';
-  let rows = g.data.filter((r) => filterAny(r, el.getAttribute('data-filter')) && paramFilter(r, el.getAttribute('data-pfilter')) && !(hideRes && hiddenByRecord(r[key])));
+  const track = el.getAttribute('data-track-resolved') === '1';
+  let rows = g.data.filter((r) => filterAny(r, el.getAttribute('data-filter')) && paramFilter(r, el.getAttribute('data-pfilter')) && !(track && isConfirmed(r[key])));
+  if (track) { const have = new Set(g.data.map((r) => String(r[key]))); RES.recs.forEach((r) => { if (r && r.projectId === cur() && (r.status === 'pending' || r.status === 'processed' || r.status === 'needs_answer') && !have.has(String(r.itemId))) rows.push(rowFromRecord(r)); }); }
   const sorts = (el.getAttribute('data-sort') || '').split(',').filter(Boolean).map((s) => s.split(':'));
   rows = rows.slice().sort((a, b) => {
     for (const [k, dir] of sorts) {
@@ -811,7 +860,7 @@ dash.draw('tbl', (el) => {
     }
     return 0;
   });
-  if (!rows.length) { placeholder(el, hideRes && g.data.length ? 'Everything left in this snapshot is marked Resolved and waiting for Claude.' : (el.getAttribute('data-empty') || 'Nothing to show.')); return; }
+  if (!rows.length) { placeholder(el, el.getAttribute('data-empty') || 'Nothing to show.'); return; }
   const wrap = document.createElement('div'); wrap.className = 'dp-wrap';
   const t = document.createElement('table');
   t.setAttribute('data-source', id); t.setAttribute('data-row-key', key);
@@ -823,7 +872,8 @@ dash.draw('tbl', (el) => {
     cols.forEach((c) => {
       const td = tr.insertCell(); const v = r[c.key];
       if (c.fmt === 'cards') { ticketCell(td, r); }
-      else if (c.fmt === 'resolve') { const b = resolveButton(r); if (b) td.appendChild(b); }
+      else if (c.fmt === 'resolve') { const b = actionButtons(r); if (b) td.appendChild(b); }
+      else if (c.fmt === 'resstatus') { statusCell(td, r); }
       else if (c.fmt === 'pill') { const s = document.createElement('span'); s.className = 'dp-pill ' + pillClass(v); s.textContent = (v === null || v === undefined) ? '—' : pillLabel(v); td.appendChild(s); }
       else if (c.fmt === 'link' && /^https:\/\//.test(r.url || '')) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = String(v); td.appendChild(a); }
       else if (c.fmt === 'withid' || c.fmt === 'playerid') {
