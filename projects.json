@@ -1,0 +1,29 @@
+{
+	"about": "Registry for the Dev Pulse dashboard (docs/dashboard.md). One entry per game project; scripts/devpulse/export.py writes scripts/devpulse/out/<id>.json for each. To add a project, add an entry here (paths are relative to the project's repo path; leave a path empty or missing and the dashboard just hides the section it feeds) and run the export.",
+	"projects": [
+		{
+			"id": "board-game-hangout",
+			"name": "The Mog Arcade",
+			"repo": ".",
+			"ledger": "docs/product/ledger.json",
+			"progress": "docs/product/progress.md",
+			"cardsDir": "docs/cards",
+			"reviewsDir": "docs/reviews",
+			"launchChecklist": "docs/launch-checklist.md",
+			"liveSync": "docs/product/live-sync.json",
+			"creatorHubSnapshot": "docs/product/creator-hub.json",
+			"trelloSnapshot": "docs/product/trello-daniel.json",
+			"playerNotes": "scripts/devpulse/player-notes.board-game-hangout.json",
+			"trello": {
+				"board": "Roblox Agile Sprint Board",
+				"boardAri": "ari:cloud:trello::board/workspace/6ae29c8cabaec82fecd99b93/6ae29cf4c78dfc73c3e11d9a"
+			},
+			"robloxUniverseId": 10352178433,
+			"robloxPlaceId": 138310403112781,
+			"creatorHubUrl": "https://create.roblox.com/dashboard/creations/experiences/10352178433/overview",
+			"creatorHubAudienceUrl": "https://create.roblox.com/dashboard/creations/experiences/10352178433/manage-audience",
+			"creatorHubExploreUrl": "https://create.roblox.com/dashboard/creations/experiences/10352178433/analytics/explore",
+			"notes": "Group-owned place (Aether Sim Studio). Creator Hub analytics for a group place are visible to the group owner by default; Daniel needs access granted in the group's Roles tab."
+		}
+	]
+}

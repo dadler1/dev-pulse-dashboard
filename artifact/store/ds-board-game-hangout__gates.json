@@ -1,0 +1,18 @@
+{
+ "title": "The Mog Arcade: Launch gates",
+ "description": "Gate table from the launch checklist.",
+ "source": {
+  "kind": "file",
+  "url": "/_blob/d3e2ea6b5c9d675e746dc26f230925ef",
+  "name": "board-game-hangout.json",
+  "format": "json"
+ },
+ "updated": {
+  "at": "2026-11-14T21:36:52Z",
+  "by": "scripts/devpulse/export.py"
+ },
+ "edit": {
+  "via": "claude",
+  "at": "2026-11-14T21:39:24Z"
+ }
+}
