@@ -1,21 +1,22 @@
 dash.loader('%%ID%%', {description: 'Turns Trello card-search answers into Waiting rows: cards named "Daniel:" or labelled "Needs Human", open and not in the Done list. Age is the days since the last activity.', fn: async ({answer, call, args}) => {
   const pick = (a) => { const c = a && (a.cards || a); if (!c || !Array.isArray(c.nodes)) throw new Error('Trello answered without a card list'); return c; };
   const all = new Map();
-  const take = (c) => c.nodes.forEach((n) => { if (n && n.id) all.set(n.id, n); });
-  const pages = async (first, extra) => {
-    let c = pick(first); take(c);
+  const labelled = new Set(); /* search results list labels as empty, so a card found by the label search counts as labelled */
+  const take = (c, lbl) => c.nodes.forEach((n) => { if (n && n.id) { all.set(n.id, n); if (lbl) labelled.add(n.id); } });
+  const pages = async (first, extra, lbl) => {
+    let c = pick(first); take(c, lbl);
     for (let i = 0; i < 8 && c.pageInfo && c.pageInfo.hasNextPage && c.pageInfo.endCursor; i++) {
-      c = pick(await call('trelloSearch', Object.assign({}, args, extra, {cursor: c.pageInfo.endCursor}))); take(c);
+      c = pick(await call('trelloSearch', Object.assign({}, args, extra, {cursor: c.pageInfo.endCursor}))); take(c, lbl);
     }
   };
-  await pages(answer, {});
-  try { await pages(await call('trelloSearch', Object.assign({}, args, {query: 'label:"Needs Human"'})), {query: 'label:"Needs Human"'}); } catch (e) { /* the label may not exist yet */ }
+  await pages(answer, {}, false);
+  try { await pages(await call('trelloSearch', Object.assign({}, args, {query: 'label:"Needs Human"'})), {query: 'label:"Needs Human"'}, true); } catch (e) { /* the label may not exist yet */ }
   const now = Date.now();
   const rows = [];
   all.forEach((n) => {
     const name = String(n.name || '');
     const byName = /^Daniel:\s*/i.test(name);
-    const byLabel = Array.isArray(n.labels) && n.labels.some((l) => l && /^needs human$/i.test(String((l && l.name) || l)));
+    const byLabel = labelled.has(n.id) || Array.isArray(n.labels) && n.labels.some((l) => l && /^needs human$/i.test(String((l && l.name) || l)));
     if (!byName && !byLabel) return;
     if (n.closed) return;
     if (n.list && /^done$/i.test(String(n.list.name || ''))) return;
