@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Dev Pulse export: reads a project's repo files and writes one JSON snapshot.
 
-Usage:  python scripts/devpulse/export.py [project-id ...]
-Reads scripts/devpulse/projects.json (the registry) and, for each project, the
+Usage:  python export.py [project-id ...]
+Reads projects.json (the registry, next to this file) and, for each project, the
 ledger, progress note, card packs, reviews, launch checklist, git history and
-two recorded files (live-sync, Trello 'Daniel:' cards). Writes
-scripts/devpulse/out/<project-id>.json. Read-only on the project; no network;
-no secrets. A path that is missing from the registry or the disk only hides the
+two recorded files (live-sync, Trello 'Daniel:' cards). Every project path is
+resolved against that project's `repo` (an absolute path, or relative to this
+folder), except `playerNotes`, which is resolved against this folder
+(player-notes/<id>.json). Writes out/<project-id>.json and out/projects.json
+here. Read-only on the project repo; no network; no secrets. A path that is missing from the registry or the disk only hides the
 section it feeds (the snapshot's `sections` says which are present).
 """
 import datetime as dt
@@ -411,17 +413,18 @@ def build_facts(snap, led, rev, launch, live, tr, g, waiting, hub=None):
 
 
 def export_project(reg, p):
-    repo = os.path.normpath(os.path.join(os.path.dirname(REGISTRY), "..", "..", p.get("repo", ".")))
+    repo = os.path.normpath(os.path.join(HERE, p.get("repo", ".")))  # absolute `repo` wins over HERE
     rp = lambda k: os.path.join(repo, p[k]) if p.get(k) else None
+    own = lambda k: os.path.join(HERE, p[k]) if p.get(k) else None  # files that live in this repo
     snap = {
         "schema": 1,
         "project": {k: p.get(k) for k in ("id", "name", "robloxUniverseId", "robloxPlaceId", "creatorHubUrl", "notes", "trello")},
         "generatedAt": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generatedBy": "scripts/devpulse/export.py",
+        "generatedBy": "export.py",
         "sections": {},
     }
     g = git_section(repo)
-    led = ledger_section(rp("ledger"), rp("playerNotes")) if p.get("ledger") else None
+    led = ledger_section(rp("ledger"), own("playerNotes")) if p.get("ledger") else None
     packs = packs_section(rp("cardsDir"))
     rev = reviews_section(repo, rp("reviewsDir"))
     launch = launch_section(rp("launchChecklist")) if p.get("launchChecklist") else None

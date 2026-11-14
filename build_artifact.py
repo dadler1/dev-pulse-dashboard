@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Builds the Dev Pulse artifact's store documents from the template and the uploaded snapshot urls.
 
-Usage: python scripts/devpulse/build_artifact.py
-Reads scripts/devpulse/projects.json, artifact/index.template.html and artifact/asset-urls.json
+Usage: python build_artifact.py
+Reads projects.json, artifact/index.template.html and artifact/asset-urls.json
 ({"projects": "/_blob/<id>", "<project-id>": "/_blob/<id>"}, filled in after each upload).
 Writes artifact/store/*.json: one document per file, ready for ArtifactData `batch` with file_path.
 """
@@ -38,14 +38,14 @@ def main():
     reg = json.load(open(os.path.join(HERE, "projects.json"), encoding="utf-8"))
     urls = json.load(open(os.path.join(ART, "asset-urls.json"), encoding="utf-8"))
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    upd = {"at": now, "by": "scripts/devpulse/export.py"}  # per project below: the snapshot's own generatedAt
+    upd = {"at": now, "by": "export.py"}  # per project below: the snapshot's own generatedAt
     edit = {"via": "claude", "at": now}
     loaders = []
     ids = []
     dump("meta.json", {"title": "Dev Pulse", "edit": edit})
     dump("params.json", {"project": reg["projects"][0]["id"]})
     dump("ds-projects.json", {
-        "title": "Projects", "description": "The project registry (scripts/devpulse/projects.json).",
+        "title": "Projects", "description": "The project registry (projects.json).",
         "source": {"kind": "file", "url": urls["projects"], "name": "projects.json", "format": "json"}, "updated": upd, "edit": edit})
     loaders.append("dash.loader('projects', {description: 'The registry rows.', fn: ({answer}) => answer.projects || []});")
     for p in reg["projects"]:
@@ -54,7 +54,7 @@ def main():
             gen = json.load(open(os.path.join(HERE, "out", pid + ".json"), encoding="utf-8"))["generatedAt"]
         except (OSError, ValueError, KeyError):
             gen = now
-        pupd = {"at": gen, "by": "scripts/devpulse/export.py"}
+        pupd = {"at": gen, "by": "export.py"}
         for t, (title, desc, path) in TABLES.items():
             did = pid + "__" + t
             ids.append(did)
