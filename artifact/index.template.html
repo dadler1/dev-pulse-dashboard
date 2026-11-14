@@ -528,7 +528,9 @@ function actionButtons(row) {
 function waitingSrc() {
   const lid = dsId('trello_live'); const lg = dash.data(lid);
   const sid = dsId('waiting'); const sg = dash.data(sid);
-  if (ok(lg) && Array.isArray(lg.data)) {
+  /* An empty live answer is not trusted while the recorded copy still lists items: a search that lags behind Trello would
+     otherwise read as "nothing waits on you". */
+  if (ok(lg) && Array.isArray(lg.data) && (lg.data.length > 0 || !(ok(sg) && sg.data.length > 0))) {
     const snap = ok(sg) ? new Map(sg.data.map((r) => [String(r.id), r])) : new Map();
     const rows = lg.data.map((r) => { const s = snap.get(String(r.id)); return s ? Object.assign({}, r, { kind: s.kind || r.kind, title: s.title || r.title }) : r; });
     if (ok(sg)) sg.data.forEach((r) => { if (!/^trello-/.test(String(r.id))) rows.push(r); });
@@ -931,7 +933,7 @@ dash.draw('tbl', (el) => {
   });
   if (ws) {
     const note = document.createElement('p'); note.className = 'muted small';
-    note.textContent = ws.live ? 'Live from Trello when this page was opened.' : 'Showing the recorded copy, not live: Trello could not be read here' + (ws.liveStatus === 'declined' ? ' (the Trello connector is not allowed for this page)' : ws.liveStatus === 'connect' ? ' (connect Trello in claude.ai settings)' : '') + '.';
+    note.textContent = ws.live ? 'Live from Trello when this page was opened.' : 'Showing the recorded copy, not live: Trello could not be read here, or returned no cards' + (ws.liveStatus === 'declined' ? ' (the Trello connector is not allowed for this page)' : ws.liveStatus === 'connect' ? ' (connect Trello in claude.ai settings)' : '') + '.';
     wrap.insertBefore(note, wrap.firstChild);
   }
   wrap.appendChild(t); el.replaceChildren(wrap);
