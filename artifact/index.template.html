@@ -160,8 +160,8 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
       </a>
       <a class="dp-tile" href="#waiting" id="dp-t-waiting">
         <div class="lab"><span>Waiting on you</span><span class="dp-pill" data-draw="cardpill" data-card="t-waiting">—</span></div>
-        <div class="big" data-draw="fact" data-field="waitingTotal" data-fmt="int">—</div>
-        <div class="what">Approvals, decisions and tasks only you can do. The oldest has been quiet for <b data-draw="fact" data-field="waitingOldestDays" data-fmt="int">—</b> days. Start with the list below.</div>
+        <div class="big" data-draw="waitcount" data-what="total">—</div>
+        <div class="what">Approvals, decisions and tasks only you can do. The oldest has been quiet for <b data-draw="waitcount" data-what="oldest">—</b> days. Start with the list below.</div>
         <span class="dp-open">Open the list</span>
       </a>
       <a class="dp-tile" href="#in-flight" id="dp-t-live">
@@ -185,7 +185,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
       </a>
     </div>
 
-    <div class="dp-sec"><h2>Needs you</h2><a class="dp-link" href="#waiting">See all <span data-draw="fact" data-field="waitingTotal" data-fmt="int">—</span></a></div>
+    <div class="dp-sec"><h2>Needs you</h2><a class="dp-link" href="#waiting">See all <span data-draw="waitcount" data-what="total">—</span></a></div>
     <div class="dp-needs" data-draw="needs" id="dp-needs">—</div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-front">—</div>
     <p class="muted small">“Mark as Resolved” tells Claude you have answered an item on its Trello card, and opens the comment box. It only records your intent until you press <b>Send to Claude</b> in that box: that wakes a Claude session, which reads your Trello comment and does the work. Without that second press, the scheduled refresh (three times a day) picks it up, or tell a session “process resolved items”. The item leaves this list but not the page: it stays in the Resolved block (and in the Waiting table) with its status until you confirm the result; Undo takes back a press made by mistake.</p>
@@ -459,14 +459,14 @@ route();
    States: none (open) -> pending (Resolved pressed, waiting for Claude) -> processed (Claude did it, waiting for Daniel's
    confirmation) -> confirmed (Daniel confirmed; the row leaves). needs_answer: Claude asked a question; the item is open again.
    Undo (while pending) deletes the record; "Not done" (while processed) sends it back to pending. ---- */
-const RES = { db: null, user: null, canEdit: false, me: null, recs: new Map(), names: {}, busy: new Set(), err: '' };
+const RES = { db: null, user: null, canEdit: false, me: null, recs: new Map(), names: {}, busy: new Set(), err: '', loaded: false };
 const RES_DAYS = 7;
 const safeId = (s) => String(s).replace(/[^A-Za-z0-9_.~:@+-]/g, '_').slice(0, 150);
 const resDocId = (pid, itemId) => safeId(pid) + '__' + safeId(itemId);
 const recFor = (itemId) => RES.recs.get(resDocId(cur(), itemId)) || null;
 const isConfirmed = (itemId) => { const r = recFor(itemId); return !!r && r.status === 'confirmed'; };
 const inProgress = (itemId) => { const r = recFor(itemId); return !!r && (r.status === 'pending' || r.status === 'processed'); };
-function redrawResolved() { ['needs', 'tbl', 'resolvedlist'].forEach((n) => { try { dash.draw(n); } catch (e) {} }); }
+function redrawResolved() { ['needs', 'tbl', 'resolvedlist', 'waitcount', 'cardpill'].forEach((n) => { try { dash.draw(n); } catch (e) {} }); }
 function whoWords(by) { return by && by === RES.me ? 'you' : (RES.names[by] || 'a teammate'); }
 const dayWords = (iso) => (iso ? format(iso, 'date') : '');
 function newRecord(row, extra) {
@@ -520,6 +520,25 @@ function actionButtons(row) {
   } else return null;
   return box;
 }
+/* How many items wait on Daniel right now: the snapshot's list without the items he or Brandon has confirmed, plus any in-progress
+   item the snapshot no longer lists. This is the number of rows in the Waiting table, so the front page and the table agree. */
+function liveWaiting() {
+  const g = dash.data(dsId('waiting'));
+  if (!ok(g)) return null;
+  if (RES.db && !RES.loaded) return null;
+  const rows = g.data.filter((r) => !isConfirmed(r.id));
+  const have = new Set(g.data.map((r) => String(r.id)));
+  let extra = 0;
+  RES.recs.forEach((r) => { if (r && r.projectId === cur() && (r.status === 'pending' || r.status === 'processed' || r.status === 'needs_answer') && !have.has(String(r.itemId))) extra++; });
+  const ages = rows.map((r) => r.ageDays).filter((a) => a != null);
+  return { total: rows.length + extra, oldest: ages.length ? Math.max.apply(null, ages) : null };
+}
+dash.draw('waitcount', (el) => {
+  const w = liveWaiting();
+  const v = w ? (el.getAttribute('data-what') === 'oldest' ? w.oldest : w.total) : null;
+  el.textContent = v === null || v === undefined ? '—' : String(v);
+});
+
 /* A row for a record whose item is no longer in the snapshot (the next export dropped it before it was confirmed). */
 function rowFromRecord(r) {
   return { id: r.itemId, title: r.title, kind: 'task', ageDays: null, url: r.cardUrl || '', cards: r.cardN && r.cardUrl ? [{ n: r.cardN, name: r.title, url: r.cardUrl }] : [], path: '' };
@@ -617,7 +636,7 @@ function pillFor(card, f) {
   switch (card) {
     case 't-requests': return { t: f.reqToBuild + ' still to build', c: 'mute', f: 'reqToBuild' };
     case 't-unproven': return { t: 'oldest ' + f.builtOldestAgeDays + ' days', c: 'warn', f: 'builtOldestAgeDays' };
-    case 't-waiting': return f.waitingTotal > 0 ? { t: 'needs you', c: 'warn', f: 'waitingTotal' } : { t: 'clear', c: 'ok', f: 'waitingTotal' };
+    case 't-waiting': { const w = liveWaiting(); const n = w ? w.total : f.waitingTotal; return n > 0 ? { t: 'needs you', c: 'warn', f: null } : { t: 'clear', c: 'ok', f: null }; }
     case 't-live': return f.syncPublished === 'yes' ? { t: 'live', c: 'ok', f: 'syncPublished' } : (f.syncPublished === 'no' ? { t: 'not live', c: 'bad', f: 'syncPublished' } : { t: 'not confirmed', c: 'warn', f: 'syncPublished' });
     case 't-retention': return { t: 'too early', c: 'mute', f: 'hubDau' };
     case 't-select': return { t: 'not yet', c: 'warn', f: 'selectOpenSteps' };
@@ -910,7 +929,7 @@ dash.draw('tbl', (el) => {
     db.collection('resolved').onSnapshot(async (snap) => {
       const m = new Map(); const ids = new Set();
       snap.docs.forEach((d) => { if (d.exists) { const v = d.data(); if (v) { m.set(d.id, v); if (v.by) ids.add(v.by); } } });
-      RES.recs = m; redrawResolved();
+      RES.recs = m; RES.loaded = true; redrawResolved();
       if (user && ids.size) {
         try {
           const ps = await user.profiles([...ids]); let changed = false;
@@ -918,7 +937,7 @@ dash.draw('tbl', (el) => {
           if (changed) redrawResolved();
         } catch (e) {}
       }
-    }, (e) => { RES.err = 'The shared Resolved records could not be read' + (e && e.code ? ' (' + e.code + ')' : '') + '.'; redrawResolved(); });
+    }, (e) => { RES.loaded = true; RES.err = 'The shared Resolved records could not be read' + (e && e.code ? ' (' + e.code + ')' : '') + '.'; redrawResolved(); });
   } catch (e) {}
 })();
 </script>

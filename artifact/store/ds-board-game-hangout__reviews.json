@@ -3,16 +3,16 @@
  "description": "Code and UI reviews with last verdict and finding counts.",
  "source": {
   "kind": "file",
-  "url": "/_blob/fe705c0978b19da9c1b551ebd58f11e1",
+  "url": "/_blob/e7470d92100b90596a9cc1355bb8db9b",
   "name": "board-game-hangout.json",
   "format": "json"
  },
  "updated": {
-  "at": "2026-11-14T22:30:00Z",
+  "at": "2026-11-14T22:41:06Z",
   "by": "export.py"
  },
  "edit": {
   "via": "claude",
-  "at": "2026-11-14T22:30:37Z"
+  "at": "2026-11-14T22:41:45Z"
  }
 }

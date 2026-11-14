@@ -60,6 +60,10 @@ For each item in "Needs you" and "Waiting on you", an editor of the artifact (Da
 
 Pressing the button also opens the claude.ai comment box on the list: Daniel presses **Send to Claude** there, which wakes a watching session within seconds (no polling; see [process-resolved.md](process-resolved.md), "How a session gets started"). Without that second press, processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items". The page cannot send the comment itself: this artifact only has the comment-box capability. The export drops only confirmed items (`resolved/<id>.json`, copied from the confirmed records during a refresh).
 
+## The "Waiting on you" count
+
+The number on the front page (tile, "See all N", the oldest-quiet days and the tile's status pill) is worked out in the page, not copied from the snapshot: the snapshot's waiting items without those confirmed in the `resolved` records, plus any in-progress item the snapshot no longer lists. It equals the number of rows in the Waiting table and drops the moment an item is confirmed, with no refresh. These cells carry no data-source mark because the page computes them from the snapshot and the shared records. The snapshot's own `waitingTotal` still drives the other facts.
+
 ## Add a project
 
 1. Add an entry to `projects.json`: `id`, `name`, `repo` (the absolute path of the project's repo; the other paths are relative to it), and the paths of `ledger`, `progress`, `cardsDir`, `reviewsDir`, `launchChecklist`, `liveSync`, `creatorHubSnapshot`, `trelloSnapshot`; leave out anything the project does not have. `playerNotes` is the exception: it is relative to this repo (`player-notes/<id>.json`). Also add the Trello board, universe and place ids and the Creator Hub links if there are any.
