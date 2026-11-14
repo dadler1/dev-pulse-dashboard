@@ -284,7 +284,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
   <section data-view="waiting" id="view-waiting" hidden>
     <div class="dp-view-h"><h2 id="dp-waiting">Waiting on you</h2>
       <p>Everything that stops until you act: designs to approve, decisions to make and tasks only you can do. Oldest first, so the longest-stuck item is at the top.</p></div>
-    <p class="dp-src">Sources: Trello cards named “Daniel:” (a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b>, not live) and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity. The list is the first page of Trello search results.</p>
+    <p class="dp-src">Sources: Trello cards named “Daniel:” or labelled “Needs Human”, read live from Trello each time you open this page (if Trello cannot be read for you, a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b> is shown and the note above the table says so), and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity.</p>
     <p class="muted small">Answer an item by writing a comment on its Trello card, then press <b>Mark as Resolved</b> (editors only). That records your intent and opens the comment box: press <b>Send to Claude</b> there and a Claude session starts within seconds, reads the Trello comment and does what it asks. <b>The row stays in this table</b> with its status: “Resolved, waiting for Claude”, then “Done by Claude, please confirm” with what was done. Press <b>Undo</b> if you pressed it by mistake (before pressing Send to Claude), <b>Confirm</b> when the result is right, or <b>Not done</b> to send it back. Only a confirmed item leaves the table.</p>
     <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,cards|Ticket|cards,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
@@ -522,8 +522,22 @@ function actionButtons(row) {
 }
 /* How many items wait on Daniel right now: the snapshot's list without the items he or Brandon has confirmed, plus any in-progress
    item the snapshot no longer lists. This is the number of rows in the Waiting table, so the front page and the table agree. */
+/* Where the Waiting rows come from: the live Trello read when it loaded for this viewer, else the recorded snapshot.
+   Live rows keep the snapshot's kind and title for a card the snapshot knows, and any snapshot row that is not a Trello card
+   (an unapproved design pack) is kept. Returns {id, g, live}: id is the dataset the rows came from (for the marks). */
+function waitingSrc() {
+  const lid = dsId('trello_live'); const lg = dash.data(lid);
+  const sid = dsId('waiting'); const sg = dash.data(sid);
+  if (ok(lg) && Array.isArray(lg.data)) {
+    const snap = ok(sg) ? new Map(sg.data.map((r) => [String(r.id), r])) : new Map();
+    const rows = lg.data.map((r) => { const s = snap.get(String(r.id)); return s ? Object.assign({}, r, { kind: s.kind || r.kind, title: s.title || r.title }) : r; });
+    if (ok(sg)) sg.data.forEach((r) => { if (!/^trello-/.test(String(r.id))) rows.push(r); });
+    return { id: lid, g: Object.assign({}, lg, { data: rows }), live: true };
+  }
+  return { id: sid, g: sg, live: false, liveStatus: lg ? lg.status : 'missing' };
+}
 function liveWaiting() {
-  const g = dash.data(dsId('waiting'));
+  const g = waitingSrc().g;
   if (!ok(g)) return null;
   if (RES.db && !RES.loaded) return null;
   const rows = g.data.filter((r) => !isConfirmed(r.id));
@@ -723,7 +737,7 @@ function noSnapshot(el, g) {
 /* The five most urgent open things waiting on Daniel, one line each. Items he has marked Resolved are not lost: they stay in
    the Resolved block below (and in the Waiting table) with their status until he confirms the result. */
 dash.draw('needs', (el) => {
-  const id = dsId('waiting'); const g = dash.data(id);
+  const ws = waitingSrc(); const id = ws.id; const g = ws.g;
   if (!ok(g)) { noSnapshot(el, g); return; }
   const all = g.data.slice().sort((a, b) => (b.ageDays == null ? -1 : b.ageDays) - (a.ageDays == null ? -1 : a.ageDays));
   const open = all.filter((r) => !isConfirmed(r.id) && !inProgress(r.id));
@@ -871,8 +885,9 @@ function paramFilter(row, spec) {
   });
 }
 dash.draw('tbl', (el) => {
-  const table = el.getAttribute('data-table'); const id = dsId(table);
-  const g = dash.data(id);
+  const table = el.getAttribute('data-table'); let id = dsId(table);
+  let g; let ws = null;
+  if (table === 'waiting') { ws = waitingSrc(); id = ws.id; g = ws.g; } else { g = dash.data(id); }
   if (!ok(g)) { noSnapshot(el, g); return; }
   const cols = parseCols(el.getAttribute('data-cols'));
   const key = el.getAttribute('data-key');
@@ -914,6 +929,11 @@ dash.draw('tbl', (el) => {
       else { td.textContent = format(v, c.fmt === 'text' ? '' : c.fmt); if (c.fmt === 'int') td.className = 'num'; }
     });
   });
+  if (ws) {
+    const note = document.createElement('p'); note.className = 'muted small';
+    note.textContent = ws.live ? 'Live from Trello when this page was opened.' : 'Showing the recorded copy, not live: Trello could not be read here' + (ws.liveStatus === 'declined' ? ' (the Trello connector is not allowed for this page)' : ws.liveStatus === 'connect' ? ' (connect Trello in claude.ai settings)' : '') + '.';
+    wrap.insertBefore(note, wrap.firstChild);
+  }
   wrap.appendChild(t); el.replaceChildren(wrap);
 });
 

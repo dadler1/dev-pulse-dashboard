@@ -62,6 +62,21 @@ def main():
                 "title": p["name"] + ": " + title, "description": desc,
                 "source": {"kind": "file", "url": urls[pid], "name": pid + ".json", "format": "json"}, "updated": pupd, "edit": edit})
             loaders.append("dash.loader('%s', {description: 'Takes %s out of the snapshot.', fn: ({answer}) => %s});" % (did, t, path))
+    # Live Trello read per project that names a board: one call dataset (read-only) and its loader.
+    live_loader = open(os.path.join(ART, "trello_live_loader.js"), encoding="utf-8").read()
+    for p in reg["projects"]:
+        board = (p.get("trello") or {}).get("boardAri")
+        if not board:
+            continue
+        did = p["id"] + "__trello_live"
+        ids.append(did)
+        dump("ds-%s.json" % did, {
+            "title": p["name"] + ": Trello cards that need a human (live)",
+            "description": "Live read of the Trello cards named Daniel: or labelled Needs Human; the Waiting table falls back to the recorded copy if this cannot load.",
+            "source": {"kind": "call", "connector": "Trello", "tool": "trelloSearch",
+                      "args": {"action": "search_cards", "query": "Daniel:", "boardIds": [board], "limit": 50}},
+            "edit": edit})
+        loaders.append(live_loader.strip().replace("%%ID%%", did))
     html = open(os.path.join(ART, "index.template.html"), encoding="utf-8").read()
     html = html.replace("/*LOADERS*/", "\n".join(loaders)).replace("%%DEFAULT_PROJECT%%", reg["projects"][0]["id"])
     dump("file-index.json", {"text": html, "edit": edit})
