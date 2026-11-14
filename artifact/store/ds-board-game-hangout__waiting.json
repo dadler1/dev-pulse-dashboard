@@ -3,16 +3,16 @@
  "description": "Open Daniel: cards and unapproved design packs.",
  "source": {
   "kind": "file",
-  "url": "/_blob/fd614f09287bf0de8a0b9636e135bd03",
+  "url": "/_blob/d7e4a69ddac512f4126ec73e492c8e71",
   "name": "board-game-hangout.json",
   "format": "json"
  },
  "updated": {
-  "at": "2026-11-14T21:46:36Z",
+  "at": "2026-11-14T22:06:05Z",
   "by": "export.py"
  },
  "edit": {
   "via": "claude",
-  "at": "2026-11-14T21:47:08Z"
+  "at": "2026-11-14T22:06:31Z"
  }
 }

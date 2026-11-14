@@ -1,0 +1,1887 @@
+{
+ "project": "board-game-hangout",
+ "readOn": "2026-11-14",
+ "source": "Trello Backlog list, read with trelloReadCard list_by_list (card number, name, url; references taken from names and descriptions)",
+ "cards": [
+  {
+   "n": 34,
+   "name": "A3c: Make the seasonal wheel a 150-ticket wheel",
+   "url": "https://trello.com/c/XxJkWb76/34-a3c-make-the-seasonal-wheel-a-150-ticket-wheel",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 35,
+   "name": "A3d: Decide on the Ticket Doubler (parked, not for launch)",
+   "url": "https://trello.com/c/Oz1U0mwI/35-a3d-decide-on-the-ticket-doubler-parked-not-for-launch",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 36,
+   "name": "A4d: Replace the HUD emoji with painted icons",
+   "url": "https://trello.com/c/eLkcG0lP/36-a4d-replace-the-hud-emoji-with-painted-icons",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 37,
+   "name": "A4e: Make cosmetic wave 2: 10 pets, hats and back items",
+   "url": "https://trello.com/c/khqYr0Q7/37-a4e-make-cosmetic-wave-2-10-pets-hats-and-back-items",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 38,
+   "name": "A4f: Make wave 2 emotes and animations",
+   "url": "https://trello.com/c/u4fVe1FQ/38-a4f-make-wave-2-emotes-and-animations",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 39,
+   "name": "A4g: Make cosmetic wave 3: complete the 40-item launch pool",
+   "url": "https://trello.com/c/71qPy7KP/39-a4g-make-cosmetic-wave-3-complete-the-40-item-launch-pool",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 40,
+   "name": "A4h: Make the Season 1 3D prizes",
+   "url": "https://trello.com/c/32HJBAc4/40-a4h-make-the-season-1-3d-prizes",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 41,
+   "name": "A4i: Make the Season 1 emotes and animation",
+   "url": "https://trello.com/c/poZPg3sJ/41-a4i-make-the-season-1-emotes-and-animation",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 42,
+   "name": "A4j: Plan the day-45 prize drop",
+   "url": "https://trello.com/c/RzGyZrEQ/42-a4j-plan-the-day-45-prize-drop",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 51,
+   "name": "E2: Build the arcade art kit",
+   "url": "https://trello.com/c/uJLRaU69/51-e2-build-the-arcade-art-kit",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 52,
+   "name": "E3: Add lighting and atmosphere per zone",
+   "url": "https://trello.com/c/cirnacfd/52-e3-add-lighting-and-atmosphere-per-zone",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 53,
+   "name": "E4: Rebuild the zones from the blockout",
+   "url": "https://trello.com/c/DBYk1Rwu/53-e4-rebuild-the-zones-from-the-blockout",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 54,
+   "name": "R1: Hold a Show Time runway every 15 minutes",
+   "url": "https://trello.com/c/Ipa6DXLP/54-r1-hold-a-show-time-runway-every-15-minutes",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 55,
+   "name": "R2: Make the photo booth take real photos",
+   "url": "https://trello.com/c/fsOkuYFp/55-r2-make-the-photo-booth-take-real-photos",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 56,
+   "name": "R3: Add optional café and snack bar jobs",
+   "url": "https://trello.com/c/fkypYNc5/56-r3-add-optional-caf%C3%A9-and-snack-bar-jobs",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 57,
+   "name": "R4: Hide secrets and open a prize counter",
+   "url": "https://trello.com/c/afvHaqbu/57-r4-hide-secrets-and-open-a-prize-counter",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 58,
+   "name": "R5: Add the Hangout Phone",
+   "url": "https://trello.com/c/mfZyHzAx/58-r5-add-the-hangout-phone",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 59,
+   "name": "R6: Build the DJ booth and dance floor",
+   "url": "https://trello.com/c/mg0mgdSE/59-r6-build-the-dj-booth-and-dance-floor",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 60,
+   "name": "R7: Open a free prop counter and party booths",
+   "url": "https://trello.com/c/exGkFHl8/60-r7-open-a-free-prop-counter-and-party-booths",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 61,
+   "name": "R8: Turn the karaoke rooms into jam rooms",
+   "url": "https://trello.com/c/IqqY0388/61-r8-turn-the-karaoke-rooms-into-jam-rooms",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 62,
+   "name": "R9: Let players gift a snack to a friend",
+   "url": "https://trello.com/c/q9WWA8hU/62-r9-let-players-gift-a-snack-to-a-friend",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 64,
+   "name": "X2: Add a quest board with daily and weekly goals",
+   "url": "https://trello.com/c/cJ2A3OVw/64-x2-add-a-quest-board-with-daily-and-weekly-goals",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 65,
+   "name": "X3: Add a roll-ball lane arcade game",
+   "url": "https://trello.com/c/jpThioVN/65-x3-add-a-roll-ball-lane-arcade-game",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 67,
+   "name": "G4: Reskin the remaining arcade games",
+   "url": "https://trello.com/c/K2dg7qN1/67-g4-reskin-the-remaining-arcade-games",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 70,
+   "name": "B3: \"Next goal\" and progress display",
+   "url": "https://trello.com/c/iqWrKQMh/70-b3-next-goal-and-progress-display",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 71,
+   "name": "B4: Pity timer and collections",
+   "url": "https://trello.com/c/iyC84hil",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 78,
+   "name": "P0-1: Board-game bots (post-soft-launch)",
+   "url": "https://trello.com/c/JcJsjiJ0",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 79,
+   "name": "P0-2: Public name, description and icon without \"Hangout\"",
+   "url": "https://trello.com/c/Uz19948L",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 82,
+   "name": "AR1: Game registry and SoloReplay base (cut per-game cost)",
+   "url": "https://trello.com/c/WMeBSgox",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 83,
+   "name": "AR2: Shared arcade daily ticket cap (90) and \"Arcade tickets today\" line",
+   "url": "https://trello.com/c/Y4X19UhM",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 85,
+   "name": "AR4: Make the arcade feel alive (attract screens, NPC crowd, sound)",
+   "url": "https://trello.com/c/ScJ9ZK2u",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 86,
+   "name": "G5: Mole Mallet (reflex grid engine)",
+   "url": "https://trello.com/c/Uh3mx4ei",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 87,
+   "name": "G6: Target Gallery (aim and fire engine)",
+   "url": "https://trello.com/c/WyhFpxLN",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 88,
+   "name": "G7: Wave 1b games (Light Chase, Bottle Splash, Tower Stack, Shuffle Slide)",
+   "url": "https://trello.com/c/38CfvhFT",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 90,
+   "name": "DS1: Direct fixed-price cosmetic sales (no randomness)",
+   "url": "https://trello.com/c/FpNow6dp",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 91,
+   "name": "MK1: Soft-launch plan, KPI gates and stage 1 ad test (Robux budget)",
+   "url": "https://trello.com/c/eIJpnUPs",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 94,
+   "name": "MG3: Mog finishers as a cosmetic kind",
+   "url": "https://trello.com/c/hazm7fg4",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 98,
+   "name": "CL1: Clip polish (UI hide, slow-mo, replay card, Roblox Moments fit)",
+   "url": "https://trello.com/c/Jgvkuqqs",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 99,
+   "name": "LC1: Soft-launch checklist (events, gates, two-client test, server cap)",
+   "url": "https://trello.com/c/PLU1nBg8",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 103,
+   "name": "Daniel: Upload the 16 HUD door sticker PNGs to the Aether Sim Studio group",
+   "url": "https://trello.com/c/wi2g2AbS",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 104,
+   "name": "Daniel: Save the place from Studio and file a backup",
+   "url": "https://trello.com/c/7WJAMpMX",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 105,
+   "name": "Daniel: Review the cosmetic candidates and approve which to register",
+   "url": "https://trello.com/c/3Ev5zqad",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 107,
+   "name": "Daniel: Two-player test of mogs, the tournament and board games",
+   "url": "https://trello.com/c/3CGrd0FP",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": [
+    "G9"
+   ]
+  },
+  {
+   "n": 108,
+   "name": "Daniel: Launch checklist decisions (public name, Select route, whose Robux, ad budget)",
+   "url": "https://trello.com/c/ULoyz1vT",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 111,
+   "name": "Remove Show Lounge, Jam Rooms and Sky Climb; add one small arcade annex",
+   "url": "https://trello.com/c/0KzxxSDE",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 112,
+   "name": "Aura battle UI: simplify the messy screen for children",
+   "url": "https://trello.com/c/w4TxxNgs",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 113,
+   "name": "More original arcade games and machines (design idea)",
+   "url": "https://trello.com/c/w3PPODP2",
+   "requirements": [],
+   "packs": [
+    "idea-robloxian-slingshot",
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 114,
+   "name": "Lounge sitters (4) and lingerers (4)",
+   "url": "https://trello.com/c/BLDlGdth",
+   "requirements": [],
+   "packs": [
+    "arcade-life-crowd",
+    "show-lounge-couches"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 115,
+   "name": "Aura P4 to P7: passive pets and gear, NPC aura, docs and rehearsal, hall of fame",
+   "url": "https://trello.com/c/JwAXM70l",
+   "requirements": [],
+   "packs": [
+    "aura-battles"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 116,
+   "name": "Verify the unseen playtest fixes in one Studio pass",
+   "url": "https://trello.com/c/IQgcrVh9",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 117,
+   "name": "Daniel: Real-phone FPS and sound-bed listening test",
+   "url": "https://trello.com/c/896sKAgv",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 118,
+   "name": "Daniel: Decide the Spin halo rule (earned tickets only vs any affordable spin)",
+   "url": "https://trello.com/c/PHVIO35N",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 119,
+   "name": "Daniel: Decide door-frame colours and the door-word budget (7 vs 6)",
+   "url": "https://trello.com/c/iY52ZKJ2",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [
+    "doors-glass-ui.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 120,
+   "name": "Daniel: Record the music approval (APM Music tracks)",
+   "url": "https://trello.com/c/1fa2Rdey",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 121,
+   "name": "Arena crowd diversity: mixed men and women, skin tones and builds",
+   "url": "https://trello.com/c/lTf3EfaY",
+   "requirements": [],
+   "packs": [
+    "arena-crowd-diversity"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 122,
+   "name": "Add the four missing lesson checks (tooltips, crowd mix, door-clearance run, back-item fit)",
+   "url": "https://trello.com/c/i7sFUTJ8",
+   "requirements": [],
+   "packs": [
+    "playtest-feedback-2026-11-04"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 123,
+   "name": "Arcade refresh K1: new-game kit (template, checklist, gamekit.spec) and replay-contract spec",
+   "url": "https://trello.com/c/cIz3t7UB",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 124,
+   "name": "Arcade refresh ART2: draw about 40 new game sprites, upload, Daniel approves contact sheets",
+   "url": "https://trello.com/c/AuwkCEEc",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 125,
+   "name": "Daniel: Import the game art images into the group Aether Sim Studio",
+   "url": "https://trello.com/c/QWjTktKb",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 126,
+   "name": "Arcade refresh K2: shared HUD plates and juice (GameHud, near-miss, streaks, sprite bulbs)",
+   "url": "https://trello.com/c/uWyrkusb",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 127,
+   "name": "Arcade refresh G3: finish Bagel Tennis and Brick Buddies (rail drag, pips, level pill, juice)",
+   "url": "https://trello.com/c/l9ryX4AY",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh",
+    "games-ui-overhaul"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 128,
+   "name": "Arcade refresh G4: Snake, Basket Toss, Run and Escape on the shared look (Risk high)",
+   "url": "https://trello.com/c/KXCorWmL",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 129,
+   "name": "Arcade refresh G5: Mountain Racers and Snack Drop on the shared look (Risk high)",
+   "url": "https://trello.com/c/jtBJZN4Q",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 130,
+   "name": "Arcade E-card: Snake golden fruit (risk and reward; changes score, needs economy check)",
+   "url": "https://trello.com/c/xCoFui89",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 131,
+   "name": "Arcade E-card: Run and Escape perfect-run bonus (changes score, needs economy check)",
+   "url": "https://trello.com/c/HazcqX06",
+   "requirements": [],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 132,
+   "name": "Verify the image-art game screens: portrait and tablet, reviewers, second-account check",
+   "url": "https://trello.com/c/JbSRO4tb",
+   "requirements": [],
+   "packs": [
+    "games-ui-overhaul"
+   ],
+   "reviews": [
+    "games-ui-overhaul-gs2-gs3-ui.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 133,
+   "name": "Daniel: Look at the arcade screens on 401x778 (R-0041, R-0033)",
+   "url": "https://trello.com/c/gjccv08k",
+   "requirements": [
+    "R-0033",
+    "R-0041"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-followups-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 134,
+   "name": "Daniel: Look at the tablet HUD captures (R-0038)",
+   "url": "https://trello.com/c/mIHFfYBg",
+   "requirements": [
+    "R-0038"
+   ],
+   "packs": [
+    "ui-hud-tablet-scale"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 135,
+   "name": "Verify Gift panel and Goals door in Studio (R-0037)",
+   "url": "https://trello.com/c/bHsIdKN7",
+   "requirements": [
+    "R-0037"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-followups-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 136,
+   "name": "Verify Odds tap, two-tap Leave, Done lit and THEIR TURN in Studio (R-0039, R-0040)",
+   "url": "https://trello.com/c/ElCklMOT",
+   "requirements": [
+    "R-0039",
+    "R-0040"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-followups-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 137,
+   "name": "Verify Basket Toss HUD score equals the Results score (R-0041)",
+   "url": "https://trello.com/c/SfOckZdt",
+   "requirements": [
+    "R-0041"
+   ],
+   "packs": [
+    "ui-arcade-followups"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 138,
+   "name": "Studio MCP cannot click or fetch local files (verifier V8)",
+   "url": "https://trello.com/c/X83BNHhI",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 139,
+   "name": "Declare IntendedOverlap on drawn key, plaque and icon layers (V6)",
+   "url": "https://trello.com/c/VVIMftIi",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 140,
+   "name": "Arcade pads and words lie inside the engine thumbstick (V7)",
+   "url": "https://trello.com/c/Xt2R6FLi",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-design-wave-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 141,
+   "name": "Wheels list plate not on UI.window",
+   "url": "https://trello.com/c/cEKU6urw",
+   "requirements": [
+    "R-0037"
+   ],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 142,
+   "name": "Quests and Aura layouts re-flowed to the mockup",
+   "url": "https://trello.com/c/7tnzbLnW",
+   "requirements": [
+    "R-0037"
+   ],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 143,
+   "name": "Drawn flame, gift and lock icons (replace glyphs, drop the Icons fallback table)",
+   "url": "https://trello.com/c/EoJ2TC6z",
+   "requirements": [
+    "R-0037"
+   ],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 144,
+   "name": "Snack Bar: BagelBites and Slush/Cola icon variety",
+   "url": "https://trello.com/c/itlxL3Sp",
+   "requirements": [],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 145,
+   "name": "Results card gap 16 px and text spinner glyph in UI.setButtonState",
+   "url": "https://trello.com/c/tSzhpgit",
+   "requirements": [],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 146,
+   "name": "Tournament toast trophy emoji from TournamentService Announce",
+   "url": "https://trello.com/c/ZQRqAUcF",
+   "requirements": [],
+   "packs": [
+    "ui-window-family"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 147,
+   "name": "Judge v2: M4/M6 do not measure svg or input text",
+   "url": "https://trello.com/c/qeGkM9zZ",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [
+    "ui-judge-v2"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 148,
+   "name": "Judge v2: run plant.mjs from scripts/check.sh",
+   "url": "https://trello.com/c/QCd1p812",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [
+    "ui-judge-v2"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 149,
+   "name": "Judge v2: Windows signal-cleanup test for run.mjs",
+   "url": "https://trello.com/c/brl7PAQU",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [
+    "ui-judge-v2"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 150,
+   "name": "Judge v2: calibrate the arcade rubric (A1 to A15) for v2",
+   "url": "https://trello.com/c/VRycHqjT",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [],
+   "reviews": [
+    "judge-v2-calibration.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 151,
+   "name": "Judge v2: M9 sibling-parity measured rule",
+   "url": "https://trello.com/c/Izb1pDCm",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 152,
+   "name": "Judge v2: regenerate calibration aggregate.json for passScore 6",
+   "url": "https://trello.com/c/sAR8Dnq3",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [],
+   "reviews": [
+    "judge-v2-calibration.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 153,
+   "name": "Judge v2: identical data-skip marks count once",
+   "url": "https://trello.com/c/vfG3ybZO",
+   "requirements": [
+    "R-0042"
+   ],
+   "packs": [
+    "ui-judge-v2"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 154,
+   "name": "Reveal duplicate row fits on phone landscape",
+   "url": "https://trello.com/c/WTgj0C48",
+   "requirements": [
+    "R-0036"
+   ],
+   "packs": [
+    "ui-fix-sizes-and-overflows"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 155,
+   "name": "Board controls hold 44 px on phones narrower than 401 px",
+   "url": "https://trello.com/c/LFnTPzFL",
+   "requirements": [
+    "R-0035"
+   ],
+   "packs": [
+    "ui-fix-sizes-and-overflows"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 156,
+   "name": "wheellayout.spec: forbid AutomaticSize in the Count block",
+   "url": "https://trello.com/c/s242Dclg",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-fix-sizes-and-overflows-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 157,
+   "name": "Close X accessible name: transparent text child, AccessibleName ignored by the engine",
+   "url": "https://trello.com/c/N1IDLAHv",
+   "requirements": [
+    "R-0034"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-fix-hud-stepaside-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 158,
+   "name": "hudstepaside spec: unused DEVICES loop and source-grep wiring checks",
+   "url": "https://trello.com/c/YUAmzvdA",
+   "requirements": [
+    "R-0034"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-fix-hud-stepaside-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 159,
+   "name": "Ticket counter value set outside applyHud; Main.client readout rebuild pinned only by source text",
+   "url": "https://trello.com/c/MKpyVNwt",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-fix-hud-stepaside-code.md",
+    "ui-hud-tablet-scale-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 160,
+   "name": "Short-layout chip slot assumes Leave is 44 px high",
+   "url": "https://trello.com/c/EnaKzWo5",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-wave1-followups-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 161,
+   "name": "Prizes Animation row 15 px and footer 10 px text",
+   "url": "https://trello.com/c/HGxuYk0v",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-wave1-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 162,
+   "name": "Gift Stamp7 is 16 px2 at 401x778; QuestToast lies over the Goals sticker",
+   "url": "https://trello.com/c/c5YfDOZG",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-wave1-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 163,
+   "name": "UIKitGallery is not stepped aside (dev only); tournament banner over the arcade Results card",
+   "url": "https://trello.com/c/IUoNDGQB",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-2026-11-07.md",
+    "ui-review-wave1-verify.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 164,
+   "name": "Stale one scrolling row text in the ui-art-and-content pack",
+   "url": "https://trello.com/c/w43HJQY8",
+   "requirements": [
+    "R-0039"
+   ],
+   "packs": [
+    "ui-art-and-content"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 165,
+   "name": "Aura Battles: Show aura and On/Off wording",
+   "url": "https://trello.com/c/fdA50fmI",
+   "requirements": [
+    "R-0039"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-art-and-content-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 166,
+   "name": "Wheel list Odds chips: as built differs from the mockup",
+   "url": "https://trello.com/c/udOVlnL6",
+   "requirements": [
+    "R-0039"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-art-and-content-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 167,
+   "name": "Board games mockup row 55 stale; Mancala banner unpinned",
+   "url": "https://trello.com/c/oEvOreYh/167-board-games-mockup-row-55-stale-mancala-banner-unpinned",
+   "requirements": [
+    "R-0040"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-board-games-arcade-family-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 168,
+   "name": "Specs pin SegW and PurposeMin to literals (board games, arcade)",
+   "url": "https://trello.com/c/vaQLW2QG/168-specs-pin-segw-and-purposemin-to-literals-board-games-arcade",
+   "requirements": [
+    "R-0040",
+    "R-0041"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 169,
+   "name": "Basket Toss: assert the POWER word is drawn",
+   "url": "https://trello.com/c/54gyy5mT/169-basket-toss-assert-the-power-word-is-drawn",
+   "requirements": [
+    "R-0041"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-arcade-followups-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 170,
+   "name": "Snack Drop phone upright has no tournament chip slot",
+   "url": "https://trello.com/c/kR3JsBsG/170-snack-drop-phone-upright-has-no-tournament-chip-slot",
+   "requirements": [
+    "R-0041"
+   ],
+   "packs": [],
+   "reviews": [
+    "ui-arcade-followups-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 171,
+   "name": "Snack Drop: server-side validation of sent positions (Risk high)",
+   "url": "https://trello.com/c/tPhjtvkr/171-snack-drop-server-side-validation-of-sent-positions-risk-high",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 172,
+   "name": "StationService: rate limit on MatchInput and ArcadeInput (Risk high)",
+   "url": "https://trello.com/c/4ABVAVFh/172-stationservice-rate-limit-on-matchinput-and-arcadeinput-risk-high",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 173,
+   "name": "Sixth replay game has no replay contract (score-literal half)",
+   "url": "https://trello.com/c/CV53DDkt/173-sixth-replay-game-has-no-replay-contract-score-literal-half",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 174,
+   "name": "sprites-exist failure does not name the sheet and rect",
+   "url": "https://trello.com/c/11mgrC4J/174-sprites-exist-failure-does-not-name-the-sheet-and-rect",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 175,
+   "name": "New-game kit template: retro art wording (R-0033)",
+   "url": "https://trello.com/c/wqxBDKmZ/175-new-game-kit-template-retro-art-wording-r-0033",
+   "requirements": [
+    "R-0033"
+   ],
+   "packs": [
+    "arcade-games-refresh"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 176,
+   "name": "Snack Drop forfeit flush needs a replay-contract edit (Risk high)",
+   "url": "https://trello.com/c/cgSbwsSg/176-snack-drop-forfeit-flush-needs-a-replay-contract-edit-risk-high",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 177,
+   "name": "Arcade polish: stun shown 0.1 s late; Racers far road edge (TrackAhead)",
+   "url": "https://trello.com/c/5GgDAKVi/177-arcade-polish-stun-shown-01-s-late-racers-far-road-edge-trackahead",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "arcade-refresh-verify-2.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 178,
+   "name": "Arcade scale on the portrait tablet",
+   "url": "https://trello.com/c/Kv0BbOZS/178-arcade-scale-on-the-portrait-tablet",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "arcade-refresh-verify-2.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 179,
+   "name": "G3 minors: 1/30 literal, no alive flag in Brick Buddies, resize connections",
+   "url": "https://trello.com/c/3cAyh4Ls/179-g3-minors-1-30-literal-no-alive-flag-in-brick-buddies-resize-connections",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 180,
+   "name": "Suite time budget borderline (90.0 s against the 90 s limit)",
+   "url": "https://trello.com/c/6VTuKT38/180-suite-time-budget-borderline-900-s-against-the-90-s-limit",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 181,
+   "name": "Real Studio stage image count (arcade art)",
+   "url": "https://trello.com/c/koFI3uNB/181-real-studio-stage-image-count-arcade-art",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-art-and-content-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 182,
+   "name": "Bagel Tennis intro hold not tied to ServeDelay",
+   "url": "https://trello.com/c/PqGkqJzq/182-bagel-tennis-intro-hold-not-tied-to-servedelay",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 183,
+   "name": "Basket Toss unpinned lines (client power doubled, ready(t) guard)",
+   "url": "https://trello.com/c/sGxkjqBL/183-basket-toss-unpinned-lines-client-power-doubled-readyt-guard",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 184,
+   "name": "Verify score-above-zero rounds for Basket Toss and Mountain Racers (F7)",
+   "url": "https://trello.com/c/6hfiH1Oe/184-verify-score-above-zero-rounds-for-basket-toss-and-mountain-racers-f7",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "arcade-refresh-verify-2.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 185,
+   "name": "Venue Results card: pills and avatar circle outside the arcade shell (F9)",
+   "url": "https://trello.com/c/A8coG8yy/185-venue-results-card-pills-and-avatar-circle-outside-the-arcade-shell-f9",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "arcade-refresh-verify-2.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 186,
+   "name": "Verify heart and flame with a real streak on screen",
+   "url": "https://trello.com/c/OhwMT2Pa/186-verify-heart-and-flame-with-a-real-streak-on-screen",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 187,
+   "name": "Verify polish-1 chip restore on real exits in Studio",
+   "url": "https://trello.com/c/f7x5RQFl/187-verify-polish-1-chip-restore-on-real-exits-in-studio",
+   "requirements": [],
+   "packs": [
+    "arcade-polish-overlays"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 188,
+   "name": "Snack Drop shelves (60 to 80 instances) not counted against StageBudget",
+   "url": "https://trello.com/c/fNgQ8xs1/188-snack-drop-shelves-60-to-80-instances-not-counted-against-stagebudget",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 189,
+   "name": "Daniel: Look at the Racers and Snack Drop 3D arenas in a real session",
+   "url": "https://trello.com/c/pZO01QUp/189-daniel-look-at-the-racers-and-snack-drop-3d-arenas-in-a-real-session",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "arcade-refresh-verify-2.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 190,
+   "name": "Investigate fuzz scenario VenueWheelWin 'Flex changed 10 to 20' (possible real bug)",
+   "url": "https://trello.com/c/cmgF9EXm/190-investigate-fuzz-scenario-venuewheelwin-flex-changed-10-to-20-possible-real-bug",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 191,
+   "name": "Prizes placeholder art waits for final catalog items (UI-15)",
+   "url": "https://trello.com/c/EJX6KjOx/191-prizes-placeholder-art-waits-for-final-catalog-items-ui-15",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-2026-11-07.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 192,
+   "name": "Daniel: Decide what to do with the untracked ART2 sticker files (art/games/*2*)",
+   "url": "https://trello.com/c/kGWDpDuy/192-daniel-decide-what-to-do-with-the-untracked-art2-sticker-files-art-games-2",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 193,
+   "name": "UI review not covered: first hint, toasts, Perks and Sprint screens",
+   "url": "https://trello.com/c/sCyYFplX/193-ui-review-not-covered-first-hint-toasts-perks-and-sprint-screens",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-2026-11-07.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 194,
+   "name": "UI review not covered: tournament Join and bracket, Leave confirm, aura chip rungs",
+   "url": "https://trello.com/c/EJKYzKPr/194-ui-review-not-covered-tournament-join-and-bracket-leave-confirm-aura-chip-rungs",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-2026-11-07.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 195,
+   "name": "UI review not covered: venue signage (world signs)",
+   "url": "https://trello.com/c/Cwwu25bs/195-ui-review-not-covered-venue-signage-world-signs",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "ui-review-2026-11-07.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 197,
+   "name": "Daniel: Audition the PitSplash sound for the ball pit (R-0045)",
+   "url": "https://trello.com/c/ALXB9my7/197-daniel-audition-the-pitsplash-sound-for-the-ball-pit-r-0045",
+   "requirements": [
+    "R-0045"
+   ],
+   "packs": [
+    "ball-pit"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 198,
+   "name": "Daniel: Reply to Brandon about the Aura Battle Revamp (card 196)",
+   "url": "https://trello.com/c/YMqNrZTq/198-daniel-reply-to-brandon-about-the-aura-battle-revamp-card-196",
+   "requirements": [
+    "R-0046"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-battle-revamp-po-review.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 199,
+   "name": "Daniel: Look at the progression mockup and approve the visuals (R-0048)",
+   "url": "https://trello.com/c/xKpnd87U/199-daniel-look-at-the-progression-mockup-and-approve-the-visuals-r-0048",
+   "requirements": [
+    "R-0048"
+   ],
+   "packs": [],
+   "reviews": [
+    "progression-without-a-wall-mockup-judge.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 200,
+   "name": "Daniel: Decide whether Jump may unseat a bumper car rider (R-0044)",
+   "url": "https://trello.com/c/KZpcW92G/200-daniel-decide-whether-jump-may-unseat-a-bumper-car-rider-r-0044",
+   "requirements": [
+    "R-0044"
+   ],
+   "packs": [
+    "bumper-cars"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 201,
+   "name": "Build: Fizz Float game FF-1 (R-0027, Risk high)",
+   "url": "https://trello.com/c/xffU8B4o/201-build-fizz-float-game-ff-1-r-0027-risk-high",
+   "requirements": [
+    "R-0027",
+    "R-0048"
+   ],
+   "packs": [
+    "idea-robloxian-slingshot"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 202,
+   "name": "Build: Fizz Float bank FF-2 on the Sports Court west wall (R-0027)",
+   "url": "https://trello.com/c/R2Ur2EJK/202-build-fizz-float-bank-ff-2-on-the-sports-court-west-wall-r-0027",
+   "requirements": [
+    "R-0027"
+   ],
+   "packs": [
+    "idea-robloxian-slingshot"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 203,
+   "name": "Build: Retire the Sky Climb tower, first slice of the bumper rink (R-0044, R-0026)",
+   "url": "https://trello.com/c/4dXuGLxs/203-build-retire-the-sky-climb-tower-first-slice-of-the-bumper-rink-r-0044-r-0026",
+   "requirements": [
+    "R-0026",
+    "R-0044"
+   ],
+   "packs": [
+    "bumper-cars"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 204,
+   "name": "Build: Bumper cars rink and ride, 6 cars, exit key X (R-0044)",
+   "url": "https://trello.com/c/Ow4vu24s/204-build-bumper-cars-rink-and-ride-6-cars-exit-key-x-r-0044",
+   "requirements": [
+    "R-0044"
+   ],
+   "packs": [
+    "bumper-cars"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 205,
+   "name": "Build: Ball pit in the Party Room, two commits (R-0045)",
+   "url": "https://trello.com/c/Tm8jRa2P/205-build-ball-pit-in-the-party-room-two-commits-r-0045",
+   "requirements": [
+    "R-0045"
+   ],
+   "packs": [
+    "ball-pit"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 206,
+   "name": "Build: Aura moves loadout M1 to M5, after R-0043 gate G (R-0046, Risk high)",
+   "url": "https://trello.com/c/pejt4a55/206-build-aura-moves-loadout-m1-to-m5-after-r-0043-gate-g-r-0046-risk-high",
+   "requirements": [
+    "R-0043",
+    "R-0046"
+   ],
+   "packs": [
+    "aura-moves-loadout"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 207,
+   "name": "Policy: re-review the published pity rule before the Wishlist meter (R-0048 P0)",
+   "url": "https://trello.com/c/kP3uOf6w/207-policy-re-review-the-published-pity-rule-before-the-wishlist-meter-r-0048-p0",
+   "requirements": [
+    "R-0048"
+   ],
+   "packs": [
+    "progression-without-a-wall"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 208,
+   "name": "Build: Board wins +45% (Checkers 10, Mancala 10, Four in a Row 13, Spell Volley 9) (R-0047, Risk high)",
+   "url": "https://trello.com/c/Uo5Y0Edp/208-build-board-wins-45-checkers-10-mancala-10-four-in-a-row-13-spell-volley-9-r-0047-risk-high",
+   "requirements": [
+    "R-0047",
+    "R-0048"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 209,
+   "name": "Build: Shared daily pool of 90 with soft taper, UTC days (R-0048 P2, Risk high)",
+   "url": "https://trello.com/c/zayQMRVD/209-build-shared-daily-pool-of-90-with-soft-taper-utc-days-r-0048-p2-risk-high",
+   "requirements": [
+    "R-0048"
+   ],
+   "packs": [
+    "progression-without-a-wall"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 210,
+   "name": "Build: Mastery engine, one MasteryRules with the aura titles as the Aura track (R-0048 P3, Risk high)",
+   "url": "https://trello.com/c/bF553qzk/210-build-mastery-engine-one-masteryrules-with-the-aura-titles-as-the-aura-track-r-0048-p3-risk-high",
+   "requirements": [
+    "R-0046",
+    "R-0048"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 211,
+   "name": "Build: Progression UI, pool bar, Mastery rail, results card (R-0048 P4)",
+   "url": "https://trello.com/c/0hJ3BgGP/211-build-progression-ui-pool-bar-mastery-rail-results-card-r-0048-p4",
+   "requirements": [
+    "R-0048"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 212,
+   "name": "Build: Wishlist meter, the published pity rule (R-0048 P5, Risk high)",
+   "url": "https://trello.com/c/WsrwXpnF/212-build-wishlist-meter-the-published-pity-rule-r-0048-p5-risk-high",
+   "requirements": [
+    "R-0048"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 213,
+   "name": "Polish: Fizz Float mockup nits from judge v2 (top bar, SNACK and AIR panels, SHAKE and '?' snack)",
+   "url": "https://trello.com/c/zCcsgz4U/213-polish-fizz-float-mockup-nits-from-judge-v2-top-bar-snack-and-air-panels-shake-and-snack",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "idea-robloxian-slingshot-mockup-judge.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 214,
+   "name": "Polish: grown-collection layout at 750x381 for aura moves and the progression mockups",
+   "url": "https://trello.com/c/JcOfQO9a/214-polish-grown-collection-layout-at-750x381-for-aura-moves-and-the-progression-mockups",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 215,
+   "name": "Review: do the shipped arcade games mix pixel and smooth art? Check art/games *2 sheets",
+   "url": "https://trello.com/c/zs6AdJqW/215-review-do-the-shipped-arcade-games-mix-pixel-and-smooth-art-check-art-games-2-sheets",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 216,
+   "name": "Economy: the seasonal wheel has no price (Config.Season has no cost key)",
+   "url": "https://trello.com/c/czUGx7Nk/216-economy-the-seasonal-wheel-has-no-price-configseason-has-no-cost-key",
+   "requirements": [],
+   "packs": [],
+   "reviews": [
+    "economy-funnel-2026-11-13.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 217,
+   "name": "R-0043 P1 test minors: forged-extras test cannot fail; offAt as its own oracle; add a top-only 20 ms jitter case",
+   "url": "https://trello.com/c/tzZMLDc2/217-r-0043-p1-test-minors-forged-extras-test-cannot-fail-offat-as-its-own-oracle-add-a-top-only-20-ms-jitter-case",
+   "requirements": [
+    "R-0043"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-timing-clash-p1-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 218,
+   "name": "R-0043 P2 minors: throttle floor 0.02 s, m.ended guard changes the old RPS path, closesAt vs the 0.12 s grace",
+   "url": "https://trello.com/c/oCDznat5/218-r-0043-p2-minors-throttle-floor-002-s-mended-guard-changes-the-old-rps-path-closesat-vs-the-012-s-grace",
+   "requirements": [
+    "R-0043"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-timing-clash-p2-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 219,
+   "name": "R-0043 P3 minors: clashRng seed packing exact only below 2^53; AC5 L1 test cannot fail; tutorial 'tell' to 'clashTell'",
+   "url": "https://trello.com/c/EnKZK7HM/219-r-0043-p3-minors-clashrng-seed-packing-exact-only-below-253-ac5-l1-test-cannot-fail-tutorial-tell-to-clashtell",
+   "requirements": [
+    "R-0043"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-timing-clash-p3-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 220,
+   "name": "R-0043 measure: high-ping fairness (over 240 ms) and the match length estimate",
+   "url": "https://trello.com/c/4NlGBWRM/220-r-0043-measure-high-ping-fairness-over-240-ms-and-the-match-length-estimate",
+   "requirements": [
+    "R-0043"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 221,
+   "name": "Verify R-0021 live: press E on every mogging NPC on 4 devices (verifier lane)",
+   "url": "https://trello.com/c/s6lOQMZI/221-verify-r-0021-live-press-e-on-every-mogging-npc-on-4-devices-verifier-lane",
+   "requirements": [
+    "R-0021"
+   ],
+   "packs": [
+    "mog-npc-prompt-fix"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 222,
+   "name": "Ball pit follow-up: regulars (NPCs) play in the pit (R-0045, D6)",
+   "url": "https://trello.com/c/YMZd25X0/222-ball-pit-follow-up-regulars-npcs-play-in-the-pit-r-0045-d6",
+   "requirements": [
+    "R-0045"
+   ],
+   "packs": [
+    "ball-pit"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 223,
+   "name": "Policy: pass on the final move names before the aura moves build (R-0046, DM10)",
+   "url": "https://trello.com/c/TttM4k1F/223-policy-pass-on-the-final-move-names-before-the-aura-moves-build-r-0046-dm10",
+   "requirements": [
+    "R-0046"
+   ],
+   "packs": [
+    "aura-moves-loadout"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 224,
+   "name": "Tooling: document scripts/pixelfont.mjs and clear the leftover progression spec stub",
+   "url": "https://trello.com/c/8XQAVlJr/224-tooling-document-scripts-pixelfontmjs-and-clear-the-leftover-progression-spec-stub",
+   "requirements": [],
+   "packs": [
+    "progression-without-a-wall-spec"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 225,
+   "name": "Daniel: Sync the Studio place to git with Rojo, publish, then re-test E on the live NPCs (R-0021)",
+   "url": "https://trello.com/c/oE2oRZKG/225-daniel-sync-the-studio-place-to-git-with-rojo-publish-then-re-test-e-on-the-live-npcs-r-0021",
+   "requirements": [
+    "R-0021"
+   ],
+   "packs": [],
+   "reviews": [
+    "mog-npc-prompt-fix-build.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 226,
+   "name": "R-0043 P5 follow-ups: delete SetBonusCountsOnBattleCap; replace the Enabled switch before P8; no bonus before the P6 disclosure",
+   "url": "https://trello.com/c/NN6NyLZ2/226-r-0043-p5-follow-ups-delete-setbonuscountsonbattlecap-replace-the-enabled-switch-before-p8-no-bonus-before-the-p6-disclosure",
+   "requirements": [
+    "R-0043"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-timing-clash-p5-code.md"
+   ],
+   "gates": []
+  },
+  {
+   "n": 227,
+   "name": "Tooling: filmstrip capture and numeric trace for playtests, and upgrade the playtester workflow",
+   "url": "https://trello.com/c/cXUF1Vih/227-tooling-filmstrip-capture-and-numeric-trace-for-playtests-and-upgrade-the-playtester-workflow",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 228,
+   "name": "Daniel: Create a read-only Open Cloud API key for the published-place sync check",
+   "url": "https://trello.com/c/nyBHK59r/228-daniel-create-a-read-only-open-cloud-api-key-for-the-published-place-sync-check",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 229,
+   "name": "Tooling: published-place sync check via Open Cloud Luau Execution (release smoke)",
+   "url": "https://trello.com/c/ID6koss9/229-tooling-published-place-sync-check-via-open-cloud-luau-execution-release-smoke",
+   "requirements": [
+    "R-0021"
+   ],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 230,
+   "name": "Telemetry: live FPS, memory, ping, device class and per-game second-run rate through Analytics",
+   "url": "https://trello.com/c/BPSZjN3L/230-telemetry-live-fps-memory-ping-device-class-and-per-game-second-run-rate-through-analytics",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 231,
+   "name": "Testing: L5 multi-client layer (server-side simulated players plus a Studio Test-tab script)",
+   "url": "https://trello.com/c/w2h3VxKC/231-testing-l5-multi-client-layer-server-side-simulated-players-plus-a-studio-test-tab-script",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 232,
+   "name": "Process: structured kid playtest script and survey (3 to 5 players)",
+   "url": "https://trello.com/c/tXreI0JH/232-process-structured-kid-playtest-script-and-survey-3-to-5-players",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 233,
+   "name": "Tooling: turn phone screen recordings into frames Claude can review (needs ffmpeg or a Python library)",
+   "url": "https://trello.com/c/P11Z5oHs/233-tooling-turn-phone-screen-recordings-into-frames-claude-can-review-needs-ffmpeg-or-a-python-library",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 234,
+   "name": "Build: Telemetry P1, server-only events (run index, session end, ping), flag off by default",
+   "url": "https://trello.com/c/jG38chny/234-build-telemetry-p1-server-only-events-run-index-session-end-ping-flag-off-by-default",
+   "requirements": [],
+   "packs": [
+    "live-telemetry"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 235,
+   "name": "Policy + Build: Telemetry P2, sampled client report (FPS, memory, device) with one new remote (Risk high, Opus)",
+   "url": "https://trello.com/c/dfbWjWqa/235-policy-build-telemetry-p2-sampled-client-report-fps-memory-device-with-one-new-remote-risk-high-opus",
+   "requirements": [],
+   "packs": [
+    "live-telemetry"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 236,
+   "name": "Daniel: Finish the two open Audience Reach steps (game details, 250 highly engaged players) to open the game to under-16s",
+   "url": "https://trello.com/c/eBmjYqp6/236-daniel-finish-the-two-open-audience-reach-steps-game-details-250-highly-engaged-players-to-open-the-game-to-under-16s",
+   "requirements": [],
+   "packs": [],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 237,
+   "name": "Telemetry: look at Roblox's /rbx-instrument-analytics skill (funnels, currency, custom events) before building P1",
+   "url": "https://trello.com/c/jgoHePcz/237-telemetry-look-at-robloxs-rbx-instrument-analytics-skill-funnels-currency-custom-events-before-building-p1",
+   "requirements": [],
+   "packs": [
+    "live-telemetry"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 238,
+   "name": "Daniel: On Dec 3 2026 change the genre to Party & Casual (store page, Creator Hub)",
+   "url": "https://trello.com/c/DZTw57DX/238-daniel-on-dec-3-2026-change-the-genre-to-party-casual-store-page-creator-hub",
+   "requirements": [],
+   "packs": [
+    "store-page"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 239,
+   "name": "Daniel: Upload the icon and thumbnails, set the name and description, press Save (store page)",
+   "url": "https://trello.com/c/urNG3WLB/239-daniel-upload-the-icon-and-thumbnails-set-the-name-and-description-press-save-store-page",
+   "requirements": [],
+   "packs": [
+    "store-page"
+   ],
+   "reviews": [],
+   "gates": []
+  },
+  {
+   "n": 240,
+   "name": "R-0047 follow-ups: design.md pack-size days, 'Casual (38.5)' label, a behaviour row that catches a rate drop, pack Test plan row",
+   "url": "https://trello.com/c/MpoqR3zT/240-r-0047-follow-ups-designmd-pack-size-days-casual-385-label-a-behaviour-row-that-catches-a-rate-drop-pack-test-plan-row",
+   "requirements": [
+    "R-0047"
+   ],
+   "packs": [],
+   "reviews": [
+    "aura-board-payouts-code.md"
+   ],
+   "gates": []
+  }
+ ]
+}

@@ -10,4 +10,9 @@ python export.py        # writes out/<project-id>.json and out/projects.json
 
 Then ask Claude to "refresh Dev Pulse" (the upload and the page documents need the Artifact and ArtifactData tools, which only a Claude session has). To add a game project, add an entry with its `repo` path to `projects.json` and run the export.
 
+Two things on the page beyond the numbers:
+
+- **Resolved button** (editors only) on each "Needs you" item: Daniel writes his answer as a comment on the item's Trello card, then presses Resolved. That saves a record in the artifact's database and the item moves to a muted "waiting for Claude" line. **It only records his intent.** A Claude session reads his comment and acts later (the scheduled refresh runs three times a day, or tell a session "process resolved items"); it is not instant. Procedure: [docs/process-resolved.md](docs/process-resolved.md).
+- **Ticket links**: rows that list work link to their Trello card; rows with no card say "no ticket card yet" and show the pack or report path. The card links live in `links/<project-id>.json`, built by `links_from_trello.py` from a recorded read of the Backlog list. The scheduled refresh keeps that file current (see docs/dashboard.md, "Trello card links").
+
 Full details: [docs/dashboard.md](docs/dashboard.md). What moved out of the game repo: [docs/move-notes.md](docs/move-notes.md). The exporter only reads the game repo; never edit it from here.

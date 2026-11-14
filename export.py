@@ -8,7 +8,9 @@ two recorded files (live-sync, Trello 'Daniel:' cards). Every project path is
 resolved against that project's `repo` (an absolute path, or relative to this
 folder), except `playerNotes`, which is resolved against this folder
 (player-notes/<id>.json). Writes out/<project-id>.json and out/projects.json
-here. Read-only on the project repo; no network; no secrets. A path that is missing from the registry or the disk only hides the
+here. Also reads links/<id>.json (Trello card links, written by links_from_trello.py) and
+resolved/<id>.json (items a Claude session has processed after Daniel clicked Resolved); both live
+in this repo. Read-only on the project repo; no network; no secrets. A path that is missing from the registry or the disk only hides the
 section it feeds (the snapshot's `sections` says which are present).
 """
 import datetime as dt
@@ -367,6 +369,107 @@ def launch_section(path):
     }
 
 
+# ---------- Trello card links ----------
+R_ID = re.compile(r"\bR-\d{4}\b")
+REVIEW_SUFFIX = re.compile(r"-(code|ui|verify|review|calibration)$")
+
+
+class Links:
+    """Index of the project's Trello cards (links/<id>.json) by requirement, pack, review file and gate."""
+
+    def __init__(self, data):
+        self.cards = (data or {}).get("cards", [])
+        self.read_on = (data or {}).get("readOn")
+        self.by_n, self.by_req, self.by_pack, self.by_review, self.by_gate = {}, {}, {}, {}, {}
+        for c in self.cards:
+            ref = {"n": c["n"], "name": clip(c.get("name"), 90), "url": c.get("url")}
+            self.by_n[c["n"]] = ref
+            for r in c.get("requirements", []):
+                self.by_req.setdefault(r, []).append(ref)
+            for p in c.get("packs", []):
+                self.by_pack.setdefault(p, []).append(ref)
+            for r in c.get("reviews", []):
+                self.by_review.setdefault(r, []).append(ref)
+            for g in c.get("gates", []):
+                self.by_gate.setdefault(g, []).append(ref)
+
+    @staticmethod
+    def _uniq(lst, cap=4):
+        seen, out = set(), []
+        for x in lst:
+            if x["n"] not in seen:
+                seen.add(x["n"])
+                out.append(x)
+        return out[:cap]
+
+    def for_reqs(self, ids, packs=()):
+        """Cards that name one of the requirements; else the cards of its pack when the pack has at most 3 cards."""
+        direct = [c for i in ids for c in self.by_req.get(i, [])]
+        if direct:
+            return self._uniq(direct)
+        via = [c for p in packs for c in self.by_pack.get(p, [])]
+        return self._uniq(via) if via and len({c["n"] for c in via}) <= 3 else []
+
+    def for_pack(self, slug):
+        cs = self._uniq(self.by_pack.get(slug, []), cap=99)
+        return cs[:4] if len(cs) <= 4 else cs[:3]
+
+    def for_review(self, name):
+        direct = self.by_review.get(name, [])
+        if direct:
+            return self._uniq(direct)
+        return self.for_pack(REVIEW_SUFFIX.sub("", os.path.splitext(name)[0]))
+
+    def for_gate(self, gid):
+        return self._uniq(self.by_gate.get(gid, []))
+
+
+def attach_links(snap, links, led_raw):
+    """Adds `cards` (Trello links) and `path` (plain text for rows with no card) to every row that lists work."""
+    tickets = (led_raw or {}).get("tickets", {})
+    pack_of_req = {}
+    for slug, t in tickets.items():
+        pk = os.path.splitext(os.path.basename(t.get("pack", "")))[0] or slug
+        for r in t.get("requirements", []):
+            pack_of_req.setdefault(r, []).append((pk, t.get("pack")))
+    if snap["ledger"]:
+        for r in snap["ledger"]["requirements"]:
+            packs = pack_of_req.get(r["id"], [])
+            r["cards"] = links.for_reqs([r["id"]], [p for p, _ in packs])
+            r["path"] = (packs[0][1] if packs and packs[0][1] else "docs/product/ledger.json (%s)" % r["id"])
+    for w in snap["waiting"]["items"]:
+        m = re.match(r"trello-(\d+)$", w["id"])
+        if m:
+            c = links.by_n.get(int(m.group(1))) or {"n": int(m.group(1)), "name": clip(w["title"], 90), "url": w.get("url")}
+            w["cards"] = [c]
+            w["path"] = ""
+        else:
+            w["cards"] = links.for_pack(w["id"])
+            w["path"] = "docs/cards/%s.md" % w["id"]
+    for f in snap["inFlight"]["fromPacks"]:
+        f["cards"] = links.for_pack(f["slug"])
+        f["path"] = "docs/cards/%s.md" % f["slug"]
+    prog = snap["inFlight"]["fromProgress"]
+    for r in (prog or {}).get("rows", []):
+        ids = R_ID.findall(r.get("requirements", "") + " " + r.get("work", ""))
+        r["cards"] = links.for_reqs(ids)
+        r["path"] = "docs/product/progress.md"
+    for r in (snap["reviews"] or {}).get("items", []):
+        r["cards"] = links.for_review(r["file"])
+        r["path"] = "docs/reviews/" + r["file"]
+    for g in (snap["launch"] or {}).get("gates", []):
+        g["cards"] = links.for_gate(g["id"])
+        g["path"] = "docs/launch-checklist.md (%s)" % g["id"]
+
+
+def link_coverage(snap):
+    """Rows per table with and without a Trello card, for the export's printout and the page's About text."""
+    tabs = {"reqs": (snap["ledger"] or {}).get("requirements", []), "waiting": snap["waiting"]["items"],
+            "flight": snap["inFlight"]["fromPacks"], "progress": (snap["inFlight"]["fromProgress"] or {}).get("rows", []),
+            "reviews": (snap["reviews"] or {}).get("items", []), "gates": (snap["launch"] or {}).get("gates", [])}
+    return {k: {"rows": len(v), "withCard": sum(1 for r in v if r.get("cards")), "noCard": sum(1 for r in v if not r.get("cards"))} for k, v in tabs.items()}
+
+
 def build_facts(snap, led, rev, launch, live, tr, g, waiting, hub=None):
     f = {"id": snap["project"]["id"], "projectName": snap["project"]["name"], "generatedAt": snap["generatedAt"], "generatedDate": snap["generatedAt"][:10]}
     if g:
@@ -433,6 +536,8 @@ def export_project(reg, p):
     tr = read_json(rp("trelloSnapshot")) if p.get("trelloSnapshot") else None
     hub = read_json(rp("creatorHubSnapshot")) if p.get("creatorHubSnapshot") else None
 
+    links = Links(read_json(os.path.join(HERE, "links", p["id"] + ".json")))
+    done = {x["id"] for x in (read_json(os.path.join(HERE, "resolved", p["id"] + ".json")) or {}).get("items", []) if x.get("status") == "processed"}
     waiting = []
     if tr:
         for c in tr.get("cards", []):
@@ -442,6 +547,7 @@ def export_project(reg, p):
     led_raw = read_json(rp("ledger")) if p.get("ledger") else None
     link = link_packs(packs, led_raw)
     waiting += waiting_from_packs(packs, link)
+    waiting = [w for w in waiting if w["id"] not in done]  # processed after a Resolved click: dropped from the list
     waiting.sort(key=lambda w: -(w["ageDays"] if w["ageDays"] is not None else -1))
 
     snap["git"] = g
@@ -450,10 +556,14 @@ def export_project(reg, p):
     snap["inFlight"] = {"fromPacks": inflight_from_packs(packs, link), "fromProgress": prog}
     snap["waiting"] = {"items": waiting, "trelloReadOn": tr.get("readOn") if tr else None}
     snap["live"] = live
+    snap["resolvedProcessed"] = sorted(done)
     snap["reviews"] = rev
     snap["launch"] = launch
     snap["select"] = hub.get("select") if hub else None
+    attach_links(snap, links, led_raw)
+    snap["linkCoverage"] = link_coverage(snap)
     snap["facts"] = build_facts(snap, led, rev, launch, live, tr, g, waiting, hub)
+    snap["facts"].update(linksReadOn=links.read_on, linksCards=len(links.cards))
     fl = snap["inFlight"]["fromPacks"]
     snap["facts"].update(
         flightTotal=len(fl),
@@ -494,6 +604,7 @@ def main():
             p["id"], out, size, len(led["requirements"]) if led else "-",
             snap["git"]["commitsTotal"] if snap["git"] else "-",
             snap["reviews"]["totals"]["reviews"] if snap["reviews"] else "-"))
+        print("  Trello links (rows with / without a card): " + ", ".join("%s %d/%d" % (k, v["withCard"], v["noCard"]) for k, v in snap["linkCoverage"].items()))
 
 
 if __name__ == "__main__":

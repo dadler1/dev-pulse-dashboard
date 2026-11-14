@@ -10,6 +10,8 @@ Dev Pulse is a private page (a Claude Artifact, title "Dev Pulse") that shows wh
 | --- | --- |
 | `export.py` | Reads each project in the registry and writes `out/<id>.json` and `out/projects.json`. Read-only on the game repo; no network; no secrets. |
 | `projects.json` | The registry, one entry per game project. |
+| `links/<id>.json`, `links_from_trello.py` | Trello card links for the Ticket columns, and the script that builds that file from saved Trello reads. |
+| `resolved/<id>.json` | Mirror of items a Claude session has processed after a Resolved click; the export drops them from "Waiting on you". |
 | `player-notes/<id>.json` | Plain-words sentence per requirement id (lives here, not in the game repo). |
 | `build_artifact.py` | Turns `artifact/index.template.html` and `artifact/asset-urls.json` into the store documents in `artifact/store/`. |
 | `artifact/` | The page template, the uploaded-file urls, and the generated store documents. |
@@ -32,12 +34,24 @@ Only a Claude session can finish a refresh, because uploading the files needs th
    ```
 
    It writes `out/<project-id>.json` and `out/projects.json`.
-3. Ask Claude (in any session, in this repo) to "refresh Dev Pulse". It will:
+3. Ask Claude (in any session, in this repo) to "refresh Dev Pulse". It will first refresh `links/<id>.json` (see "Trello card links" below) and process any pending Resolved items ([process-resolved.md](process-resolved.md)), then:
    - upload `out/projects.json` and `out/<id>.json` to the existing artifact with the Artifact tool (`action: publish`, `asset: true`, `url`, `file_path`);
    - put the new `/_blob/<id>` urls in `artifact/asset-urls.json`;
    - run `python build_artifact.py`;
-   - write the generated documents in `artifact/store/` with ArtifactData (`batch`, `set`, `file_path`, each pinned with `if_version` after reading the live version). `datasets/*` take the new urls; `files/index.html` is the page and only changes if `artifact/index.template.html` changed. Do not overwrite `dash/params`: it holds the viewer's filters.
+   - write the generated documents in `artifact/store/` with ArtifactData (`batch`, `set`, `file_path`, each pinned with `if_version` after reading the live version). `datasets/*` take the new urls; `files/index.html` is the page and only changes if `artifact/index.template.html` changed. Do not overwrite `dash/params`: it holds the viewer's filters, and never touch the `resolved` collection except as process-resolved.md says.
 4. Open the page; the "Taken" time at the top is the new stamp. Read `data/users/me/check` (expect `passed`) and `runs` (should not exist).
+
+## Trello card links
+
+Each row that lists work has a Ticket column: `#number` links to the Trello card, or the row says "no ticket card yet" and shows the pack or report path as copyable text. The cards come from `links/<project-id>.json` (card number, name, url, and the requirement ids, pack slugs, review files and gates the card names). Keep it current in each refresh:
+
+1. Read the project's Backlog list with `trelloReadCard` `action: list_by_list`, `listId` the Backlog list ARI (for board-game-hangout `ari:cloud:trello::list/workspace/6ae29c8cabaec82fecd99b93/6ae29cf4c78dfc73c3e11d8d`), `limit: 25`, following `pageInfo.endCursor` until `hasNextPage` is false. Never `list_by_board`. The long descriptions make big pages: the tool saves such a page to a file; a subagent can do the paging and keep the text out of the main session.
+2. Run `python links_from_trello.py <project-id> <saved page file> ... --read-on <date>`. It keeps only number, name, url and the references found in names and descriptions, and writes `links/<project-id>.json`.
+3. Run the export (rows are matched by requirement id, pack slug, review file name and gate id; a card that names none of those shows as "no ticket card yet", and nothing is guessed).
+
+## The Resolved button
+
+For each item in "Needs you" and "Waiting on you", an editor of the artifact sees a **Resolved** button. Daniel's workflow: answer on the Trello card (a comment), then press it. The page writes `resolved/<project>__<item>` in the artifact's database (status `pending`; only an editor can write there), the item moves at once to a muted line "resolved, waiting for Claude to process" for everyone with the page open. **This only records intent.** A Claude session processes pending records ([docs/process-resolved.md](process-resolved.md)): it reads Daniel's comment (only his own account's, never anyone else's), does what it asks, and sets the record to `processed` with a one-line account, which the page shows for 7 days. If the comment is unclear it sets `needs_answer` and the item returns to "Needs you" with the question. The export drops processed items (`resolved/<id>.json`). Processing happens in the scheduled refresh (three times a day) or when Daniel tells a session "process resolved items".
 
 ## Add a project
 
@@ -52,7 +66,3 @@ A missing path only hides the section it feeds; the snapshot's `sections` says w
 Real (from files and git): requests and stages, built-not-verified, in-flight packs, review reports and their findings, the last test total found in a review, commits per week, the launch gate list. Recorded by hand and dated: the sync check, the Trello cards, the Creator Hub overview numbers (about one daily user, so rates mean nothing yet) and the audience setting. Not available yet: D7, D30 and the other Game health numbers (Creator Hub and telemetry), mockup judge results, built dates and time to restore (needs `builtOn` and `kind` on each ledger requirement), launch gates done (the checklist has no per-gate status), and any live check of the published place.
 
 Heuristics to know: "came back" is guessed from words in ledger notes; findings are counted from every finding row in each review (not only open ones); the player sentences come from `player-notes/<id>.json`, written from the ledger words.
-
-## Known leftovers
-
-The page's own "About" text (in `artifact/index.template.html`) still names the old paths `scripts/devpulse/...`. The page was left unchanged on purpose when the repo was split out; fix those three lines the next time the template is changed.
