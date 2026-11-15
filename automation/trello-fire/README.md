@@ -5,7 +5,7 @@ A Cloudflare Worker between Trello and the scheduled task "Dev Pulse Processor -
 - **Fast path (webhook).** When Daniel or Brandon comments on a card labelled "Needs Human", it puts a **Processing** label on the card within about a second, then fires the task.
 - **Safety net (cron, every 5 minutes).** It retries a fire that was refused, re-fires a run that never replied, finds comments the webhook missed, tidies completed cards, and checks the webhook is still alive. The webhook is only the fast path; if Trello, the network or the task is down, every answer is still processed once things recover.
 
-`test.mjs` simulates Trello, the task's fire endpoint, outages and a clock (27 checks; `node automation/trello-fire/test.mjs`, Node 20 or newer). Nothing here has been run against the real services. Details marked *unverified* come from memory of those services' docs.
+`test.mjs` simulates Trello, the task's fire endpoint, outages and a clock (31 checks; `node automation/trello-fire/test.mjs`, Node 20 or newer). Nothing here has been run against the real services. Details marked *unverified* come from memory of those services' docs.
 
 ## What Brandon sees
 
@@ -46,6 +46,7 @@ Add each under the Worker's **Settings**, then **Variables and Secrets**. Mark t
 | `DONE_LIST_ID` | `6ae29cf4c78dfc73c3e11d91` | no |
 | `BOARD_ID` | `6ae29cf4c78dfc73c3e11d9a` | no |
 | `ALERT_CARD_ID` | `6af985f210a35c810d376fc1` (the "Dev Pulse alerts" card) | no |
+| `DIAG_KEY` | optional: any random string; turns on the self-test below | yes |
 
 The write token: open `https://trello.com/1/authorize?expiration=never&scope=read,write&response_type=token&name=DevPulseBridge&key=YOUR_KEY`, click Allow, and use the new token. The old read-only token cannot add labels or re-register the webhook. After switching, revoke the old one.
 
@@ -56,6 +57,10 @@ The write token: open `https://trello.com/1/authorize?expiration=never&scope=rea
 3. **Schedule:** on the Worker, add a **Cron Trigger** with `*/5 * * * *`.
 4. **Code:** replace the Worker's code with the contents of `worker.mjs` (it has no extra exports, so it deploys as is), then add the new settings above, and deploy.
 5. **Webhook:** no change. The existing registration keeps working. The Worker re-registers it itself if it ever goes missing.
+
+## Self-test
+
+With the `DIAG_KEY` setting added, open `https://<worker>.workers.dev/?diag=<DIAG_KEY>` in a browser. It reports, for every setting, whether it is missing or has a stray space or line break (never the value), the HTTP status of each Trello call (200 working, 401 bad key or token, 404 wrong id), whether the three label ids exist on the board, the webhook's state, and whether the KV binding works. Remove `DIAG_KEY` when done to turn it off.
 
 ## Limits to know
 
