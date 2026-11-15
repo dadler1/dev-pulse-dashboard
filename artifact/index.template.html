@@ -534,7 +534,7 @@ function openCardLink(row) {
 }
 function actionButtons(row) {
   const rec0 = RES.db ? recFor(row.id) : null;
-  if (isCardRow(row) && !rec0) return openCardLink(row);
+  if (isCardRow(row) && (!rec0 || rec0.status === 'needs_answer')) return openCardLink(row);
   if (!RES.db || !RES.canEdit) return null;
   const rec = recFor(row.id); const busy = RES.busy.has(resDocId(cur(), row.id));
   const box = document.createElement('span'); box.className = 'dp-acts';
