@@ -1,6 +1,6 @@
 # Dev Pulse
 
-A private dashboard (a Claude Artifact, <https://claude.ai/artifact/2QmqgkAL5KFNcNUJuhxTf5>) that shows the progress and health of game projects. It is a **snapshot, not live**: `export.py` reads a game repo and writes JSON, and a Claude session uploads it to the page.
+A private dashboard (a Claude Artifact, <https://claude.ai/artifact/2QmqgkAL5KFNcNUJuhxTf5>) that shows the progress and health of game projects. Most of it is a **snapshot, not live**: `export.py` reads a game repo and writes JSON, and a Claude session uploads it to the page. The exception is the "Waiting on you" table, which reads Trello live when the page is opened (and falls back to the snapshot).
 
 Quick start:
 
@@ -9,6 +9,8 @@ python export.py        # writes out/<project-id>.json and out/projects.json
 ```
 
 Then ask Claude to "refresh Dev Pulse" (the upload and the page documents need the Artifact and ArtifactData tools, which only a Claude session has). To add a game project, add an entry with its `repo` path to `projects.json` and run the export.
+
+**How a human answer reaches Claude (primary path):** a person comments on a Trello card labelled "Needs Human"; within about ten seconds a cloud session reads it, acts, and replies `[Claude] ...` on the card. No dashboard button is needed. See [docs/trello-triggered-flow.md](docs/trello-triggered-flow.md).
 
 Two things on the page beyond the numbers:
 

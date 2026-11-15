@@ -2,7 +2,7 @@
 
 Dev Pulse is a private page (a Claude Artifact, title "Dev Pulse") that shows what work was done on a game project and whether it improves the game: requests by stage, built-not-verified, what waits on the owner, what is in flight, whether it is live, quality gates, what changed for players, lead time, launch readiness and a Game health list. Link: <https://claude.ai/artifact/2QmqgkAL5KFNcNUJuhxTf5>.
 
-**It is a snapshot, not live.** The page cannot reach the game repo or Trello. `export.py` reads the game repo and writes one JSON file per project; that file is uploaded to the page, which shows a "taken" time at the top. Numbers are only as fresh as the last upload.
+**It is mostly a snapshot, not live.** The page cannot reach the game repo. The one live part is the "Waiting on you" table: in each viewer's browser it reads the Trello board (cards labelled "Needs Human", or named "Daniel:") through that viewer's own Trello connector, and shows the recorded copy below instead if that fails or returns nothing. Brandon, on a free plan, probably sees the recorded copy. See [trello-triggered-flow.md](trello-triggered-flow.md). The rest is as follows. `export.py` reads the game repo and writes one JSON file per project; that file is uploaded to the page, which shows a "taken" time at the top. Numbers are only as fresh as the last upload.
 
 ## Files in this repo
 

@@ -4,6 +4,8 @@ Daniel answers an item that waits on him by writing a comment on its Trello card
 
 This file is the procedure for that session.
 
+**Since 2026-11-15 there is a second, primary path:** a comment on a "Needs Human" Trello card starts a fresh cloud session through a webhook and a scheduled task, with no button press. It follows the same rules as this file (whose answers count, the `[Claude]` marker rule, allowed actions, never guessing). How it is wired, how to operate it and its limits: [trello-triggered-flow.md](trello-triggered-flow.md); the task's prompt: [triggered-processor-prompt.md](triggered-processor-prompt.md). The rest of this file describes the button path, which still works for Daniel.
+
 ## Whose answers count
 
 Two people, both named here (change this list only when Daniel says so):
