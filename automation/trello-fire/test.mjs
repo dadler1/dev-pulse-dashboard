@@ -10,7 +10,7 @@ const BASE_ENV = { ALLOWED_MEMBERS: 'daniel,brandon', LABEL_ID: 'NH', PROCESSING
 
 // A small world: Trello cards and comments, a fire endpoint with scripted answers, a KV store and a clock.
 function world({ kv = true } = {}) {
-  const w = { t: 1_800_000_000_000, cards: {}, comments: {}, acts: [], hooks: [{ id: 'h0', callbackURL: BASE_ENV.CALLBACK_URL, active: true }], fires: [], fireQueue: [], alerts: [], created: [], puts: [], kv: new Map() };
+  const w = { t: 1_800_000_000_000, cards: {}, comments: {}, acts: [], hooks: [{ id: 'h0', callbackURL: BASE_ENV.CALLBACK_URL, active: true }], fires: [], pushes: [], fireQueue: [], alerts: [], created: [], puts: [], kv: new Map() };
   w.card = (id, o = {}) => { w.cards[id] = { closed: false, idLabels: ['NH'], idList: 'BACKLOG', dueComplete: false, shortLink: 'S' + id, ...o }; w.comments[id] = []; return w.cards[id]; };
   w.say = (cardId, id, text, member = 'brandon', date) => {                  // a comment lands on a card (newest first)
     const a = { id, type: 'commentCard', idMemberCreator: member, date: date || new Date(w.t).toISOString(), data: { text, card: { id: cardId, shortLink: 'S' + cardId } } };
@@ -27,6 +27,7 @@ function world({ kv = true } = {}) {
       const next = w.fireQueue.shift(); if (next === 'throw') throw new Error('network');
       return next ? res(next.status, {}, next.headers || {}) : res(200, {});
     }
+    if (u.host === 'ntfy.sh') { if (w.pushFail) return res(500, 'down'); w.pushes.push(String(opts.body)); return res(200, {}); }
     if (w.env.TRELLO_TOKEN === 'bad' && u.host === 'api.trello.com') return res(401, 'invalid token');
     let mm;
     if (p === '/members/me') return res(200, { username: 'x' });
@@ -34,7 +35,8 @@ function world({ kv = true } = {}) {
     if (p === '/boards/B1/labels') return res(200, [{ id: 'NH' }, { id: 'PR' }]);
     if (p === '/cards/ALERT') return res(200, { name: 'alerts' });
     if ((mm = p.match(/^\/cards\/([^/]+)$/)) && m === 'GET') return w.cards[mm[1]] ? res(200, { ...w.cards[mm[1]] }) : res(404, null);
-    if ((mm = p.match(/^\/cards\/([^/]+)$/)) && m === 'PUT') { w.cards[mm[1]].idList = q.get('idList'); w.puts.push(['move', mm[1], q.get('idList')]); return res(200, {}); }
+    if ((mm = p.match(/^\/cards\/([^/]+)$/)) && m === 'PUT') { if (q.get('idList')) { w.cards[mm[1]].idList = q.get('idList'); w.puts.push(['move', mm[1], q.get('idList')]); } if (q.get('dueComplete')) w.cards[mm[1]].dueComplete = q.get('dueComplete') === 'true'; return res(200, {}); }
+    if (p === '/boards/B1/cards') return res(200, Object.entries(w.cards).map(([id, c]) => ({ id, name: c.name || id, idLabels: c.idLabels, shortLink: c.shortLink })));
     if ((mm = p.match(/^\/cards\/([^/]+)\/actions$/)) && m === 'GET') return res(200, (w.comments[mm[1]] || []).slice(0, Number(q.get('limit') || 10)));
     if ((mm = p.match(/^\/cards\/([^/]+)\/actions\/comments$/)) && m === 'POST') { w.alerts.push(q.get('text')); return res(200, {}); }
     if ((mm = p.match(/^\/cards\/([^/]+)\/idLabels$/)) && m === 'POST') { const c = w.cards[mm[1]]; const v = q.get('value'); if (c.idLabels.includes(v)) return res(400, null); c.idLabels.push(v); return res(200, {}); }
@@ -191,5 +193,39 @@ const MIN = 60000;
   await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'First')));          // refused: queued with a backoff
   w.t += 1000; await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'Second')));
   check('19 queued older answer is merged into the newest: one run for both', w.fires.length === 2 && w.job('a1').status === 'merged' && w.job('a2').status === 'fired', JSON.stringify([w.fires.length, w.job('a1').status, w.job('a2').status])); }
+
+
+// 20. Handoffs to the game side. Card ids carry their creation time, so make ones that are a given age.
+const DAY = 86400000;
+const hid = (w, ageMs, tag) => Math.floor((w.t - ageMs) / 1000).toString(16).padStart(8, '0') + tag.padEnd(16, '0');
+const hworld = () => { const w = world(); w.env.HANDOFF_LABEL_ID = 'HO'; w.env.HANDOFF_PICKED_LABEL_ID = 'HP'; return w; };
+{ const w = hworld(); const id = hid(w, 0, 'a'); w.card(id, { idLabels: ['HO'], name: '[Dashboard] check backups' });
+  await W.onEvent(w.C(), w.event(w.say(id, 'g1', '[Game] picked up')));
+  check('20a "[Game] picked up" adds the picked-up label and starts no run', w.cards[id].idLabels.includes('HP') && w.fires.length === 0);
+  await W.onEvent(w.C(), w.event(w.say(id, 'g1', '[Game] picked up')));
+  check('20b repeating it changes nothing', w.cards[id].idLabels.filter((x) => x === 'HP').length === 1);
+  await W.onEvent(w.C(), w.event(w.say(id, 'g2', '[Game] done: fingerprint matches backups/x')));
+  check('20c "[Game] done" removes both labels, completes the card and moves it to Done', !w.cards[id].idLabels.includes('HO') && !w.cards[id].idLabels.includes('HP') && w.cards[id].dueComplete === true && w.cards[id].idList === 'DONE', w.labels(id));
+  await W.onEvent(w.C(), w.event(w.say(id, 'g2', '[Game] done: fingerprint matches backups/x')));
+  check('20d repeating done is ignored', w.fires.length === 0); }
+{ const w = hworld(); const id = hid(w, 0, 'b'); w.card(id, { idLabels: ['HO'] });
+  await W.onEvent(w.C(), w.event(w.say(id, 'g1', '[Game] picked up', 'stranger')));
+  check('20e a stranger\'s "[Game]" comment is ignored', !w.cards[id].idLabels.includes('HP')); }
+// reminders
+{ const w = hworld(); w.env.NTFY_TOPIC = 'topic1';
+  const fresh = hid(w, 2 * 3600000, 'c'), old = hid(w, 2 * DAY + 3600000, 'd'), picked = hid(w, 3 * DAY, 'e'), stuck = hid(w, 8 * DAY, 'f');
+  w.card(fresh, { idLabels: ['HO'], name: 'fresh' }); w.card(old, { idLabels: ['HO'], name: 'old' }); w.card(picked, { idLabels: ['HO', 'HP'], name: 'picked' }); w.card(stuck, { idLabels: ['HO', 'HP'], name: 'stuck' });
+  await W.handoffs(w.C());
+  check('21a reminds only about the unclaimed old one and the stale picked-up one', w.pushes.length === 2 && w.pushes.some((x) => /"old"/.test(x) && /2 days/.test(x)) && w.pushes.some((x) => /"stuck"/.test(x)), JSON.stringify(w.pushes));
+  w.t += 61 * MIN; await W.handoffs(w.C());
+  check('21b the same day: not reminded again', w.pushes.length === 2);
+  w.t += DAY; await W.handoffs(w.C());
+  check('21c a day later: reminded once more about the unclaimed one', w.pushes.filter((x) => /"old"/.test(x)).length === 2 && w.pushes.filter((x) => /"stuck"/.test(x)).length === 1, JSON.stringify(w.pushes)); }
+{ const w = hworld(); w.env.NTFY_TOPIC = 'topic1'; w.pushFail = true; const old = hid(w, 3 * DAY, 'd'); w.card(old, { idLabels: ['HO'], name: 'old' });
+  await W.handoffs(w.C()); check('22a push service down: nothing recorded as sent', w.pushes.length === 0);
+  w.pushFail = false; w.t += 61 * MIN; await W.handoffs(w.C());
+  check('22b push service back: the reminder is sent then, not lost', w.pushes.length === 1); }
+{ const w = hworld(); const old = hid(w, 3 * DAY, 'd'); w.card(old, { idLabels: ['HO'], name: 'old' });
+  await W.handoffs(w.C()); check('23 no push topic: the reminder goes to the alerts card', w.pushes.length === 0 && w.alerts.length === 1 && /old/.test(w.alerts[0])); }
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

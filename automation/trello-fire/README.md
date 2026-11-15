@@ -46,6 +46,9 @@ Add each under the Worker's **Settings**, then **Variables and Secrets**. Mark t
 | `DONE_LIST_ID` | `6ae29cf4c78dfc73c3e11d91` | no |
 | `BOARD_ID` | `6ae29cf4c78dfc73c3e11d9a` | no |
 | `ALERT_CARD_ID` | `6af985f210a35c810d376fc1` (the "Dev Pulse alerts" card) | no |
+| `HANDOFF_LABEL_ID` | the id of the "For Game Project" label (handoffs to the game side) | no |
+| `HANDOFF_PICKED_LABEL_ID` | the id of the "Game picked up" label | no |
+| `NTFY_TOPIC` | optional: a hard-to-guess topic name for push reminders through ntfy.sh (install the ntfy app and subscribe to it). Without it, reminders go to the alerts card. | no |
 | `DIAG_KEY` | optional: any random string; turns on the self-test below | yes |
 
 The write token: open `https://trello.com/1/authorize?expiration=never&scope=read,write&response_type=token&name=DevPulseBridge&key=YOUR_KEY`, click Allow, and use the new token. The old read-only token cannot add labels or re-register the webhook. After switching, revoke the old one.
@@ -57,6 +60,10 @@ The write token: open `https://trello.com/1/authorize?expiration=never&scope=rea
 3. **Schedule:** on the Worker, add a **Cron Trigger** with `*/5 * * * *`.
 4. **Code:** replace the Worker's code with the contents of `worker.mjs` (it has no extra exports, so it deploys as is), then add the new settings above, and deploy.
 5. **Webhook:** no change. The existing registration keeps working. The Worker re-registers it itself if it ever goes missing.
+
+## Handoffs to the game side
+
+The processor creates cards labelled **For Game Project** for work only the game project can do ([../../docs/game-handoff.md](../../docs/game-handoff.md)). The Worker mirrors the game side's `[Game] picked up` and `[Game] done` comments onto labels, the board and the card's done state (never starting a processor run), and once an hour reminds about handoffs nobody picked up (once per card per day of age, after the first day) and nudges picked-up ones still open after 7 days (weekly). A reminder is recorded only after it is sent, so a push outage delays it and never loses it.
 
 ## Self-test
 
