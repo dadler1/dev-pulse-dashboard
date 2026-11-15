@@ -62,7 +62,7 @@ Pressing the button also opens the claude.ai comment box on the list: Daniel pre
 
 ## The "Waiting on you" count
 
-The number on the front page (tile, "See all N", the oldest-quiet days and the tile's status pill) is worked out in the page, not copied from the snapshot: the snapshot's waiting items without those confirmed in the `resolved` records, plus any in-progress item the snapshot no longer lists. It equals the number of rows in the Waiting table and drops the moment an item is confirmed, with no refresh. These cells carry no data-source mark because the page computes them from the snapshot and the shared records. The snapshot's own `waitingTotal` still drives the other facts.
+The number on the front page (tile, "See all N", the oldest-waiting days and the tile's status pill) is worked out in the page, not copied from the snapshot: the snapshot's waiting items without those confirmed in the `resolved` records, plus any in-progress item the snapshot no longer lists. It equals the number of rows in the Waiting table and drops the moment an item is confirmed, with no refresh. These cells carry no data-source mark because the page computes them from the snapshot and the shared records. The snapshot's own `waitingTotal` still drives the other facts.
 
 ## Add a project
 

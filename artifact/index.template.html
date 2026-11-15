@@ -163,7 +163,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
       <a class="dp-tile" href="#waiting" id="dp-t-waiting">
         <div class="lab"><span>Waiting on you</span><span class="dp-pill" data-draw="cardpill" data-card="t-waiting">—</span></div>
         <div class="big" data-draw="waitcount" data-what="total">—</div>
-        <div class="what">Approvals, decisions and tasks only you can do. The oldest has been quiet for <b data-draw="waitcount" data-what="oldest">—</b> days. Start with the list below.</div>
+        <div class="what">Approvals, decisions and tasks only you can do. The oldest has been waiting <b data-draw="waitcount" data-what="oldest">—</b> days. Start with the list below.</div>
         <span class="dp-open">Open the list</span>
       </a>
       <a class="dp-tile" href="#in-flight" id="dp-t-live">
@@ -286,9 +286,9 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
   <section data-view="waiting" id="view-waiting" hidden>
     <div class="dp-view-h"><h2 id="dp-waiting">Waiting on you</h2>
       <p>Everything that stops until you act: designs to approve, decisions to make and tasks only you can do. Oldest first, so the longest-stuck item is at the top.</p></div>
-    <p class="dp-src">Sources: Trello cards named “Daniel:” or labelled “Needs Human”, read live from Trello each time you open this page (if Trello cannot be read for you, a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b> is shown and the note above the table says so), and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity.</p>
-    <p class="muted small">To answer an item, press <b>Answer on Trello</b> and write a comment on its card. A Claude session reads your comment within seconds, does what it asks and replies on the card, and the card leaves this list when it is done. Days quiet turns amber after 3 days and red after 7. A few items have no Trello card (design packs); those keep <b>Mark as Resolved</b>, then <b>Confirm</b> or <b>Not done</b> once Claude has acted.</p>
-    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
+    <p class="dp-src">Sources: Trello cards named “Daniel:” or labelled “Needs Human”, read live from Trello each time you open this page (if Trello cannot be read for you, a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b> is shown and the note above the table says so), and design packs whose “Approved by Daniel” box is not ticked. Days waiting is the time since the card was created.</p>
+    <p class="muted small">To answer an item, press <b>Answer on Trello</b> and write a comment on its card. A Claude session reads your comment within seconds, does what it asks and replies on the card, and the card leaves this list when it is done. Days waiting (since the card was created) turns amber after 3 days and red after 7. A few items have no Trello card (design packs); those keep <b>Mark as Resolved</b>, then <b>Confirm</b> or <b>Not done</b> once Claude has acted.</p>
+    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days waiting|int,_status|Status|resstatus,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
   </section>
 
@@ -510,7 +510,7 @@ async function openCommentBox(ev) {
   } catch (e) {}
 }
 /* The buttons for one item, by state. Editors only; everyone else sees the status but no buttons. */
-/* How long a row has been quiet: 3 days or more is amber, 7 days or more is red. */
+/* How long a row has been waiting: 3 days or more is amber, 7 days or more is red. */
 const LATE_WARN_DAYS = 3, LATE_BAD_DAYS = 7;
 function lateLevel(days) {
   if (days === null || days === undefined || isNaN(days)) return '';
@@ -593,7 +593,7 @@ function statusCell(td, row) {
   const note = (txt) => { const d = document.createElement('div'); d.className = 'dp-stnote muted small'; d.textContent = txt; td.appendChild(d); };
   if (!rec) {
     const lv = lateLevel(row.ageDays);
-    if (lv === 'bad') pill('bad', 'Overdue: ' + row.ageDays + ' days quiet'); else if (lv === 'warn') pill('warn', 'Getting old: ' + row.ageDays + ' days quiet'); else pill('mute', 'Open');
+    if (lv === 'bad') pill('bad', 'Overdue: ' + row.ageDays + ' days waiting'); else if (lv === 'warn') pill('warn', 'Getting old: ' + row.ageDays + ' days waiting'); else pill('mute', 'Open');
     return;
   }
   if (rec.status === 'pending') {

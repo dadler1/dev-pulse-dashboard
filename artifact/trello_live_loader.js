@@ -1,4 +1,4 @@
-dash.loader('%%ID%%', {description: 'Turns Trello card-search answers into Waiting rows: cards named "Daniel:" or labelled "Needs Human", open and not in the Done list. Age is the days since the last activity.', fn: async ({answer, call, args}) => {
+dash.loader('%%ID%%', {description: 'Turns Trello card-search answers into Waiting rows: cards named "Daniel:" or labelled "Needs Human", open and not in the Done list. Age is the days since the card was created.', fn: async ({answer, call, args}) => {
   const pick = (a) => { const c = a && (a.cards || a); if (!c || !Array.isArray(c.nodes)) throw new Error('Trello answered without a card list'); return c; };
   const all = new Map();
   const labelled = new Set(); /* search results list labels as empty, so a card found by the label search counts as labelled */
@@ -24,8 +24,12 @@ dash.loader('%%ID%%', {description: 'Turns Trello card-search answers into Waiti
     const m = /\/c\/[^/]+\/(\d+)-/.exec(url);
     const num = m ? Number(m[1]) : null;
     const title = name.replace(/^Daniel:\s*/i, '');
-    const since = String(n.lastActivityAt || '').slice(0, 10);
-    const t = since ? Date.parse(since + 'T00:00:00Z') : NaN;
+    /* Age = time since the card was created: a Trello card id starts with its creation time (seconds, in hex). Last activity is no
+       use here, since any edit (a label, a rename) resets it. Falls back to last activity if the id is not in that form. */
+    const oid = String(n.id || '').split('/').pop();
+    const created = /^[0-9a-f]{24}$/i.test(oid) ? parseInt(oid.slice(0, 8), 16) * 1000 : NaN;
+    const t = !isNaN(created) ? created : Date.parse(String(n.lastActivityAt || ''));
+    const since = isNaN(t) ? '' : new Date(t).toISOString().slice(0, 10);
     const kind = /\b(decide|decision|decisions|choose|pick)\b/i.test(title) ? 'decision' : /\b(review|approve|approval|look at|judge|audition)\b/i.test(title) ? 'approval' : 'task';
     rows.push({
       id: 'trello-' + (num === null ? n.id : num), kind: kind, title: title,
