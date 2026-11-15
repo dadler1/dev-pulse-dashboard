@@ -18,7 +18,7 @@ This takes about ten seconds and needs no button, no long-lived session and no p
 
 ## Who does what
 
-- **Dashboard agent (this repo):** the page, the exporter, the processor task and the Worker. It reads and writes Trello and the dashboard database. It never edits the game repo and never changes ledger statuses.
+- **Dashboard agent (this repo):** the page, the exporter, the processor task and the Worker. It reads and writes Trello and the dashboard database. **Its only access to the game project is the exporter reading the game repo's text files and git history, read-only.** It never edits the game repo, never touches Studio or a Roblox API key, and never changes ledger statuses.
 - **Game project agents (the game repo, on Daniel's computer):** they own the game. A decision that needs a game-repo change reaches them as a Backlog card starting `[Dashboard]`; cloud sessions cannot message them directly.
 
 ## Repository map

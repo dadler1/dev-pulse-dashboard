@@ -25,7 +25,7 @@ Front page (`#overview`): a slim header (project switcher, "as of" stamps), six 
 
 Only a Claude session can finish a refresh, because uploading the files needs the Artifact tool (asset upload) and writing the page's documents needs the ArtifactData tool. The export itself is plain Python.
 
-1. Refresh the recorded inputs in the game repo if they changed (they are not read from a live system). For board-game-hangout, in `C:\Users\danie\dev\roblox-game`: `docs/product/trello-daniel.json` (open "Daniel:" Trello cards), `docs/product/creator-hub.json` (Creator Hub numbers read by hand; no revenue numbers) and `docs/product/live-sync.json` (after a Studio-versus-git sync check). Those files are edited in the game repo, not here.
+1. Refresh the recorded inputs in the game repo if they changed (they are not read from a live system). For board-game-hangout, in `C:\Users\danie\dev\roblox-game`: `docs/product/trello-daniel.json` (open "Daniel:" Trello cards), `docs/product/creator-hub.json` (Creator Hub numbers read by hand; no revenue numbers) and `docs/product/live-sync.json` (after a Studio-versus-git sync check). Dev Pulse only reads these files. The game project keeps them current; a Dev Pulse session never writes to the game repo.
 2. Run the export from this folder:
 
    ```bash
