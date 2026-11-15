@@ -18,7 +18,7 @@ const STALE_MS = 3 * 60 * 1000;        // a fired run with no reply after this i
 const MAX_FIRES = 3;                   // runs started for one answer before we alert
 const MAX_TRIES = 6;                   // refused attempts for one answer before we alert
 const RATE_PER_HOUR = 28;              // the task allows 30 fires an hour; stay under it
-const SCAN_GRACE_MS = 60 * 1000;       // the catch-up scan ignores comments newer than this: the webhook is still handling them
+const SCAN_GRACE_MS = 3 * 60 * 1000;   // the catch-up scan ignores comments newer than this: the webhook is still handling them (and KV can take a minute to show a new write at another location)
 const REMIND_MS = 24 * 3600 * 1000;    // an unclaimed handoff to the game side is reminded about once a day after this age
 const STUCK_MS = 7 * 24 * 3600 * 1000; // a picked-up handoff still open after this age gets one nudge a week
 const SCAN_LIMIT = 10;                 // comments examined per reconcile run (stays under the subrequest cap)
@@ -89,6 +89,14 @@ async function label(C, cardId, labelId, on) {
   if (on) await trello(C, 'POST', `/cards/${cardId}/idLabels`, { value: labelId });
   else await trello(C, 'DELETE', `/cards/${cardId}/idLabels/${labelId}`);
 }
+// Claiming a card: Trello refuses (HTTP 400) to add a label the card already has, so adding "Processing" is an atomic claim that is
+// checked in Trello itself, not in KV (KV is not atomic and can show a stale value for a minute at another location). Two deliveries
+// of one comment, or a webhook and the scan, race for it and exactly one wins. If Trello ever accepted the repeat, this still works as before.
+async function claim(C, cardId, labelId) {
+  if (!labelId) return true;
+  const r = await trello(C, 'POST', `/cards/${cardId}/idLabels`, { value: labelId });
+  return !!(r && r.ok);
+}
 async function alert(C, text) {
   log('ALERT', text);
   if (!C.env.ALERT_CARD_ID) return;
@@ -121,7 +129,7 @@ async function onComment(C, a) {
   await putJob(C, job);                                   // record BEFORE acting, so a crash here is picked up by the reconciler
   const st = store(C); const idx = (await st.get('card:' + card.id)) || [];
   if (!idx.includes(job.id)) await st.put('card:' + card.id, idx.concat(job.id), JOB_TTL);
-  await label(C, card.id, C.env.PROCESSING_LABEL_ID, true); // acknowledgement: instant, and not a comment
+  if (!(await claim(C, card.id, C.env.PROCESSING_LABEL_ID))) return { held: 'card already claimed by another run or delivery' }; // the label is also the instant acknowledgement
   if (!C.env.STATE) return tryFire(C, job);               // no storage: cannot track per-card state, so just fire once
   return nextForCard(C, card.id);
 }
@@ -176,6 +184,7 @@ async function nextForCard(C, cardId) {
   for (const j of older) if (j.status === 'queued' || j.status === 'fired') { j.status = 'merged'; await putJob(C, j); }
   if (newest.status === 'alerted' || (newest.status === 'fired' && newest.fires >= MAX_FIRES)) return { waiting: 'alerted' };
   if (newest.status === 'queued' && newest.nextTry > now) return { waiting: 'retry not due' };
+  await label(C, cardId, C.env.PROCESSING_LABEL_ID, true);          // idempotent: shows Brandon this answer is being worked on
   return tryFire(C, newest);
 }
 

@@ -72,7 +72,7 @@ const MIN = 60000;
 
 // 2. The same event delivered twice, and delivered by the catch-up scan as well: still one run.
 { const w = world(); w.card('c1'); const a = w.say('c1', 'a1', 'Answer');
-  await W.onEvent(w.C(), w.event(a)); await W.onEvent(w.C(), w.event(a)); w.t += 61000; await W.reconcile(w.C());
+  await W.onEvent(w.C(), w.event(a)); await W.onEvent(w.C(), w.event(a)); w.t += 20000; w.say('c1', 'r1', '[Claude] done'); w.t += 181000; await W.reconcile(w.C());
   check('2 duplicate delivery and scan: one fire', w.fires.length === 1, JSON.stringify(w.fires)); }
 
 // 3. The task refuses with a rate limit: queue it, mark Delayed, retry after the wait, never earlier.
@@ -80,7 +80,7 @@ const MIN = 60000;
   await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'Answer')));
   check('3a refused: queued with the retry delay, Delayed label set', w.job('a1').status === 'queued' && w.job('a1').nextTry === w.t + 120000 && w.cards.c1.idLabels.includes('DL'));
   w.t += 60000; await W.reconcile(w.C()); check('3b too early: not fired again', w.fires.length === 1);
-  w.t += 61000; await W.reconcile(w.C()); check('3c after the wait: fired', w.fires.length === 2 && w.job('a1').status === 'fired'); }
+  w.t += 181000; await W.reconcile(w.C()); check('3c after the wait: fired', w.fires.length === 2 && w.job('a1').status === 'fired'); }
 
 // 4. Outage (5xx, then a network error): backs off, recovers when the service returns.
 { const w = world(); w.card('c1'); w.fireQueue = [{ status: 503 }, 'throw'];
@@ -101,7 +101,7 @@ const MIN = 60000;
 
 // 6. The webhook missed a comment: the catch-up scan finds it.
 { const w = world(); w.card('c1'); w.say('c1', 'a1', 'Missed answer'); await W.reconcile(w.C());
-  check('6a a comment under a minute old is left to the webhook', w.fires.length === 0); w.t += 61000; await W.reconcile(w.C());
+  check('6a a comment under three minutes old is left to the webhook', w.fires.length === 0); w.t += 181000; await W.reconcile(w.C());
   check('6b missed webhook: scan creates the job and fires', w.fires.length === 1 && w.job('a1').status === 'fired'); }
 
 // 7. The hourly cap: wait for the next hour instead of being refused.
@@ -192,7 +192,9 @@ const MIN = 60000;
 { const w = world(); w.card('c1'); w.fireQueue = [{ status: 503 }];
   await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'First')));          // refused: queued with a backoff
   w.t += 1000; await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'Second')));
-  check('19 queued older answer is merged into the newest: one run for both', w.fires.length === 2 && w.job('a1').status === 'merged' && w.job('a2').status === 'fired', JSON.stringify([w.fires.length, w.job('a1').status, w.job('a2').status])); }
+  check('19a the second answer is held while the card is claimed and the first is retrying', w.fires.length === 1 && w.job('a2').status === 'queued');
+  w.t += 61000; await W.reconcile(w.C());
+  check('19b when the retry is due, the older answer is merged into the newest: one run for both', w.fires.length === 2 && w.job('a1').status === 'merged' && w.job('a2').status === 'fired', JSON.stringify([w.fires.length, w.job('a1').status, w.job('a2').status])); }
 
 
 // 20. Handoffs to the game side. Card ids carry their creation time, so make ones that are a given age.
@@ -227,5 +229,14 @@ const hworld = () => { const w = world(); w.env.HANDOFF_LABEL_ID = 'HO'; w.env.H
   check('22b push service back: the reminder is sent then, not lost', w.pushes.length === 1); }
 { const w = hworld(); const old = hid(w, 3 * DAY, 'd'); w.card(old, { idLabels: ['HO'], name: 'old' });
   await W.handoffs(w.C()); check('23 no push topic: the reminder goes to the alerts card', w.pushes.length === 0 && w.alerts.length === 1 && /old/.test(w.alerts[0])); }
+
+// 24. The same comment delivered twice at the same moment (two deliveries racing): exactly one run, because only one can claim the card in Trello.
+{ const w = world(); w.card('c1'); const a = w.say('c1', 'a1', 'One comment');
+  await Promise.all([W.onEvent(w.C(), w.event(a)), W.onEvent(w.C(), w.event(a))]);
+  check('24 two simultaneous deliveries of one comment: one fire', w.fires.length === 1, String(w.fires.length)); }
+// 25. Webhook and scan both see the same comment at the same moment: one run.
+{ const w = world(); w.card('c1'); const a = w.say('c1', 'a1', 'One comment'); w.t += 181000;
+  await Promise.all([W.onEvent(w.C(), w.event(a)), W.reconcile(w.C())]);
+  check('25 webhook and scan racing on one comment: one fire', w.fires.length === 1, String(w.fires.length)); }
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

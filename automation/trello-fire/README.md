@@ -77,7 +77,8 @@ With the `DIAG_KEY` setting added, open `https://<worker>.workers.dev/?diag=<DIA
 
 ## Limits to know
 
-- **Several answers on one card** are folded together: one run at a time per card, and the newest answer wins. The task reads every human comment after its last reply and answers them in one reply. An answer that arrives while a run is in flight waits; if that run's reply does not cover it, the next run starts the moment the reply appears. The catch-up scan ignores comments under a minute old, so the webhook and the scan do not both start a run. KV is not atomic, so two events in the same instant could still start two runs; the task's loop guard makes that harmless.
+- **Several answers on one card** are folded together: one run at a time per card, and the newest answer wins. The task reads every human comment after its last reply and answers them in one reply. An answer that arrives while a run is in flight waits; if that run's reply does not cover it, the next run starts the moment the reply appears.
+- **Why a duplicate run cannot start:** KV is not atomic and can show a stale value for about a minute at another location, so it cannot be the lock. The lock is Trello itself: the Worker claims a card by adding the "Processing" label, and Trello refuses to add a label the card already has (HTTP 400), so when two deliveries (or the webhook and the scan) race, exactly one wins. The catch-up scan also ignores comments under 3 minutes old, so it only ever finds answers the webhook truly missed (those wait 3 to 8 minutes).
 - **The task's own cap is 30 fires an hour** (100 for the account). The Worker holds the 29th and later until the next hour.
 - **Free tiers:** I believe Workers, KV and cron triggers have free allowances far above this use, but I have not verified current limits.
 - **The webhook receives every board event,** not only comments. Each non-comment event is ignored in a few milliseconds.
