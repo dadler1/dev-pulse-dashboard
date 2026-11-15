@@ -290,6 +290,10 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
     <p class="muted small">To answer an item, press <b>Answer on Trello</b> and write a comment on its card. A Claude session reads your comment within seconds, does what it asks and replies on the card, and the card leaves this list when it is done. Days waiting (since the card was created) turns amber after 3 days and red after 7. A few items have no Trello card (design packs); those keep <b>Mark as Resolved</b>, then <b>Confirm</b> or <b>Not done</b> once Claude has acted.</p>
     <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days waiting|int,_status|Status|resstatus,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
+    <div class="dp-view-h" style="margin-top:28px"><h2 id="dp-handoffs">Waiting on the game side</h2>
+      <p>Work that Claude handed to the game project because only the game project can do it. It is not waiting on you. Oldest first.</p></div>
+    <p class="muted small">Read live from Trello: cards labelled “For Game Project”. <b>Open</b> means nobody on the game side has picked it up; the game side comments “[Game] picked up” when it starts and “[Game] done” when finished, and the card leaves this list. If one waits more than a day you get a reminder each day. Days waiting turns amber after 3 days and red after 7.</p>
+    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="trello_handoffs" data-key="id" data-sort="ageDays:desc" data-cols="title|Handoff|link,state|State|text,ageDays|Days waiting|int,since|Created|text" data-empty="Nothing is waiting on the game side.">—</div></div>
   </section>
 
   <!-- ============ IN FLIGHT ============ -->
@@ -921,7 +925,7 @@ dash.draw('tbl', (el) => {
   const table = el.getAttribute('data-table'); let id = dsId(table);
   let g; let ws = null;
   if (table === 'waiting') { ws = waitingSrc(); id = ws.id; g = ws.g; } else { g = dash.data(id); }
-  if (!ok(g)) { noSnapshot(el, g); return; }
+  if (!ok(g)) { if (table === 'trello_handoffs' && g && g.status !== 'loading') placeholder(el, 'The handoffs could not be read from Trello for you (connect Trello in claude.ai settings, or try again).'); else noSnapshot(el, g); return; }
   const cols = parseCols(el.getAttribute('data-cols'));
   const key = el.getAttribute('data-key');
   const track = el.getAttribute('data-track-resolved') === '1';
@@ -959,7 +963,7 @@ dash.draw('tbl', (el) => {
         td.textContent = (v === null || v === undefined || v === '') ? '—' : String(v);
         const idEl = document.createElement('span'); idEl.className = 'dp-id'; idEl.textContent = String(r.id); td.appendChild(idEl);
       }
-      else { td.textContent = format(v, c.fmt === 'text' ? '' : c.fmt); if (c.fmt === 'int') td.className = 'num'; if (table === 'waiting' && c.key === 'ageDays' && lateLevel(v)) td.className += ' dp-late-' + lateLevel(v); }
+      else { td.textContent = format(v, c.fmt === 'text' ? '' : c.fmt); if (c.fmt === 'int') td.className = 'num'; if ((table === 'waiting' || table === 'trello_handoffs') && c.key === 'ageDays' && lateLevel(v)) td.className += ' dp-late-' + lateLevel(v); }
     });
   });
   if (ws) {

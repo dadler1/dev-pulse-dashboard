@@ -64,6 +64,7 @@ def main():
             loaders.append("dash.loader('%s', {description: 'Takes %s out of the snapshot.', fn: ({answer}) => %s});" % (did, t, path))
     # Live Trello read per project that names a board: one call dataset (read-only) and its loader.
     live_loader = open(os.path.join(ART, "trello_live_loader.js"), encoding="utf-8").read()
+    handoff_loader = open(os.path.join(ART, "trello_handoffs_loader.js"), encoding="utf-8").read()
     for p in reg["projects"]:
         board = (p.get("trello") or {}).get("boardAri")
         if not board:
@@ -77,6 +78,15 @@ def main():
                       "args": {"action": "search_cards", "query": "Daniel:", "boardIds": [board], "limit": 50}},
             "edit": edit})
         loaders.append(live_loader.strip().replace("%%ID%%", did))
+        hid = p["id"] + "__trello_handoffs"
+        ids.append(hid)
+        dump("ds-%s.json" % hid, {
+            "title": p["name"] + ": handoffs waiting on the game side (live)",
+            "description": "Live read of the Trello cards labelled For Game Project (open, not in Done). Read-only.",
+            "source": {"kind": "call", "connector": "Trello", "tool": "trelloSearch",
+                      "args": {"action": "search_cards", "query": 'label:"For Game Project"', "boardIds": [board], "limit": 50}},
+            "edit": edit})
+        loaders.append(handoff_loader.strip().replace("%%ID%%", hid))
     html = open(os.path.join(ART, "index.template.html"), encoding="utf-8").read()
     html = html.replace("/*LOADERS*/", "\n".join(loaders)).replace("%%DEFAULT_PROJECT%%", reg["projects"][0]["id"])
     dump("file-index.json", {"text": html, "edit": edit})

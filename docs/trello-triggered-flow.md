@@ -30,7 +30,13 @@ Brandon should never have to follow up. Every answer gets one of three things, w
 - **A `[Claude]` reply** in about 15 seconds: it was handled. Both labels disappear.
 - **Delayed** label: the start was refused or slow and it is retrying. If a card is still unanswered after 3 runs, an alert comment appears on the "Dev Pulse alerts" card (watch it), and the retries continue.
 
+Several answers on one card in a row are answered together: the processor reads every human comment after its last reply as one answer, and the Worker runs one session per card at a time, newest answer wins.
+
 The work is idempotent: the unit is one answer (one Trello comment id), so repeating any step, from a re-delivered webhook to a re-fired run, changes nothing the second time. The processor checks before it writes and posts its reply last, because that reply is what the Worker watches for. Full details and the setup are in [../automation/trello-fire/README.md](../automation/trello-fire/README.md).
+
+## Handing work to the game side
+
+When an answer needs the game project (a game-repo change, a check against the place backups), the processor creates a Backlog card `[Dashboard] <ask>` labelled **For Game Project** and links it in its reply. The game side comments `[Game] picked up` and `[Game] done: <result>`; the Worker turns those into labels and the card's state. The dashboard's "Waiting on the game side" table shows each handoff live, and Daniel gets a push reminder daily while one is unclaimed. The full convention, written for the game side: [game-handoff.md](game-handoff.md).
 
 ## Rules that keep it safe
 
