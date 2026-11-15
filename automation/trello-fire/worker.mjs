@@ -45,7 +45,8 @@ export default {
   },
 };
 
-const mk = (env, f = fetch, now = () => Date.now()) => ({ env, f, now });
+// fetch must be called as a plain function in Workers; stored on an object and called as C.f(...) it throws "Illegal invocation".
+const mk = (env, f = (...args) => fetch(...args), now = () => Date.now()) => ({ env, f, now });
 const log = (...a) => console.log(...a);
 const isClaude = (t) => /^\s*\[claude\]/i.test(String(t || ''));
 const allowed = (env, id) => String(env.ALLOWED_MEMBERS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(String(id));
@@ -69,7 +70,7 @@ async function trello(C, method, path, query = {}) {
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
   try {
     return await C.f(u.toString(), { method, headers: { authorization: `OAuth oauth_consumer_key="${C.env.TRELLO_API_KEY}", oauth_token="${C.env.TRELLO_TOKEN}"` } });
-  } catch (e) { return { ok: false, status: 0, json: async () => null }; }
+  } catch (e) { log('Trello request could not be sent:', String(e)); return { ok: false, status: 0, json: async () => null, text: async () => 'could not send: ' + String(e) }; }
 }
 async function trelloJson(C, method, path, query) { const r = await trello(C, method, path, query); return r.ok ? r.json() : null; }
 async function cardInfo(C, id) {
@@ -136,7 +137,7 @@ async function tryFire(C, job) {
       headers: { authorization: `Bearer ${env.ROUTINE_TOKEN}`, 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ text: `card: https://trello.com/c/${job.shortLink}` }),
     });
-  } catch (e) { r = null; }
+  } catch (e) { log('fire request could not be sent:', String(e)); r = null; }
   job.tries = (job.tries || 0) + 1;
   if (r && r.ok) {
     job.status = 'fired'; job.fires = (job.fires || 0) + 1; job.lastFire = now; job.nextTry = 0;
