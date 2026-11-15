@@ -48,4 +48,3 @@ None are stored here. The Trello key, token and secret and the processor task's 
 - Brandon is on a free Claude plan, so the page's live Trello read and the Mark as Resolved buttons probably do not work for them. Commenting on a labelled card in Trello works without any of that.
 - Two comments seconds apart can start two sessions that act on the same comment.
 - Trello's search lags a few minutes behind label changes.
-- The game repo's copy on GitHub is out of date until it is pushed, so cloud sessions cannot yet see the current game.

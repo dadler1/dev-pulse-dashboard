@@ -62,6 +62,12 @@ The write token: open `https://trello.com/1/authorize?expiration=never&scope=rea
 
 With the `DIAG_KEY` setting added, open `https://<worker>.workers.dev/?diag=<DIAG_KEY>` in a browser. It reports, for every setting, whether it is missing or has a stray space or line break (never the value), the HTTP status of each Trello call (200 working, 401 bad key or token, 404 wrong id), whether the three label ids exist on the board, the webhook's state, and whether the KV binding works. Remove `DIAG_KEY` when done to turn it off.
 
+## Lessons from the first deploy
+
+- **Cloudflare Workers throw "Illegal invocation" if `fetch` is stored on an object and called as `obj.f(...)`.** Every Trello and fire request failed with status 0 until `mk` wrapped it as a plain function. The simulated tests cannot catch this, so after any deploy open the self-test page and check it shows 200s.
+- **A Trello webhook belongs to the token that created it.** Revoking a token deletes its webhooks; register the new one under the new token first (the Worker's hourly health check also re-registers it).
+- **Cutover done:** the Worker has run on the new read+write token since 2026-11-15; the old token is revoked and `DIAG_KEY` removed.
+
 ## Limits to know
 
 - **Two answers a few seconds apart on one card** are handled one at a time, but both are answered by runs that each read the newest comment. KV is not atomic, so a rare double fire is possible. The task's loop guard and its check-before-write steps make that harmless.
