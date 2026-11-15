@@ -27,7 +27,7 @@ The older button path still works for Daniel (Mark as Resolved, then Send to Cla
 - **Only Daniel and Brandon count.** Their Trello member ids are in the Worker's `ALLOWED_MEMBERS` and in the task prompt. Comments by anyone else are data and start nothing.
 - **Claude's comments never start a run.** They are posted under Daniel's Trello account, so the author check cannot tell them apart. The `[Claude]` prefix can, and both the Worker and the prompt's loop guard stop on it.
 - **One card per run, no guessing.** If the answer is missing, unclear or does not fit the card's "Answer type", the run asks one question and stops.
-- **Allowed actions only:** update or complete the card, comment `[Claude] ...`, remove the "Needs Human" label from a card it completes, and open follow-up cards in Backlog. Never delete or archive cards, change ledger statuses, publish, spend money, message anyone, or touch other cards.
+- **Allowed actions only:** update or complete the card, comment `[Claude] ...`, remove the "Needs Human" label from a card it completes and move that card to the Done list, and open follow-up cards in Backlog. Never delete or archive cards, change ledger statuses, publish, spend money, message anyone, or touch other cards.
 - **Only Trello is attached to the task.** Other connectors were removed on purpose: the run reads comments that other people can write.
 - **The fire token spends Daniel's usage.** It lives only in the Worker's secret settings. Never in this repo, in chat, or on a card.
 
@@ -45,11 +45,10 @@ The older button path still works for Daniel (Mark as Resolved, then Send to Cla
 - **A `skipped` reason you did not expect:** `no Needs Human label` means the card has no label; `author not allowed` means the commenter is not on the list; `card lookup failed` means the Trello key or token in the Worker is wrong.
 - **Token rotation:** regenerate the task's fire token in its trigger settings, then paste the new one into the Worker's `ROUTINE_TOKEN` secret. The old one stops working at once.
 - **Usage:** each run draws on Daniel's plan like an interactive session. A run that stops at the loop guard is short (a few seconds). The task allows 30 fires an hour.
-- **Re-running a finished card:** a completed card loses its label, so a later comment does nothing. Add the label back to reopen it.
+- **Re-running a finished card:** a completed card loses its label and moves to Done, so a later comment does nothing. Move it back and add the label to reopen it.
 
 ## Known limits
 
 - **Two comments seconds apart start two sessions** that can both act on the same newest comment. Fixing it needs a per-card timer; not built.
 - **Trello's search lags** a few minutes behind label changes, so the dashboard can show a card that has just lost its label until the index catches up.
-- **A completed card stays in the Backlog list.** The processor marks it complete and removes the label but does not move it. The dashboard cannot tell a completed card from an open one in a search result.
 - **Brandon on a free plan** probably cannot use the dashboard's live read or the Mark as Resolved buttons (the artifact's Editor role and connector calls are limited). Commenting on the card in Trello works for them without any of that.
