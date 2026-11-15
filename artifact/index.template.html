@@ -288,7 +288,7 @@ a.dp-tile:hover, a.dp-card:hover { background: var(--dp-hover); }
       <p>Everything that stops until you act: designs to approve, decisions to make and tasks only you can do. Oldest first, so the longest-stuck item is at the top.</p></div>
     <p class="dp-src">Sources: Trello cards named “Daniel:” or labelled “Needs Human”, read live from Trello each time you open this page (if Trello cannot be read for you, a recorded copy read <b data-draw="fact" data-field="trelloReadOn" data-fmt="date">—</b> is shown and the note above the table says so), and design packs whose “Approved by Daniel” box is not ticked. Days quiet is the time since the card's last activity.</p>
     <p class="muted small">To answer an item, press <b>Answer on Trello</b> and write a comment on its card. A Claude session reads your comment within seconds, does what it asks and replies on the card, and the card leaves this list when it is done. Days quiet turns amber after 3 days and red after 7. A few items have no Trello card (design packs); those keep <b>Mark as Resolved</b>, then <b>Confirm</b> or <b>Not done</b> once Claude has acted.</p>
-    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,cards|Ticket|cards,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
+    <div class="dp-scroll" style="max-height:none"><div data-draw="tbl" data-table="waiting" data-key="id" data-sort="ageDays:desc" data-track-resolved="1" data-cols="title|What|link,kind|You need to|pill,ageDays|Days quiet|int,_status|Status|resstatus,_resolve|Action|resolve" data-empty="Nothing is waiting on you in this snapshot.">—</div></div>
     <div class="dp-resolved" data-draw="resolvedlist" id="dp-resolved-waiting">—</div>
   </section>
 
@@ -954,7 +954,7 @@ dash.draw('tbl', (el) => {
       else if (c.fmt === 'resolve') { const b = actionButtons(r); if (b) td.appendChild(b); }
       else if (c.fmt === 'resstatus') { statusCell(td, r); }
       else if (c.fmt === 'pill') { const s = document.createElement('span'); s.className = 'dp-pill ' + pillClass(v); s.textContent = (v === null || v === undefined) ? '—' : pillLabel(v); td.appendChild(s); }
-      else if (c.fmt === 'link' && /^https:\/\//.test(r.url || '')) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = String(v); td.appendChild(a); }
+      else if (c.fmt === 'link' && /^https:\/\//.test(r.url || '')) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; const cn = table === 'waiting' ? /^trello-(\d+)$/.exec(String(r.id)) : null; a.textContent = (cn ? '#' + cn[1] + ' ' : '') + String(v); td.appendChild(a); }
       else if (c.fmt === 'withid' || c.fmt === 'playerid') {
         td.textContent = (v === null || v === undefined || v === '') ? '—' : String(v);
         const idEl = document.createElement('span'); idEl.className = 'dp-id'; idEl.textContent = String(r.id); td.appendChild(idEl);
