@@ -1,50 +1,65 @@
-# Trello to Claude bridge (draft, not deployed)
+# Trello to Claude bridge
 
-A small Cloudflare Worker. Trello calls it when something happens on the Roblox Agile Sprint Board. For a new comment by Daniel or Brandon on a card labelled "Needs Human" (and not starting `[Claude]`), it fires the "Dev Pulse Processor - Live" scheduled task, which starts a fresh cloud session that processes the card. It replaces the polling Make scenario: it reacts at once and has no credit meter.
+A Cloudflare Worker between Trello and the scheduled task "Dev Pulse Processor - Live". It does two jobs:
 
-`test.mjs` simulates Trello events and passes (`node automation/trello-fire/test.mjs`). Nothing here has been run against the real Trello or Cloudflare. Details marked *unverified* come from memory of those services' docs; check them as you go.
+- **Fast path (webhook).** When Daniel or Brandon comments on a card labelled "Needs Human", it puts a **Processing** label on the card within about a second, then fires the task.
+- **Safety net (cron, every 5 minutes).** It retries a fire that was refused, re-fires a run that never replied, finds comments the webhook missed, tidies completed cards, and checks the webhook is still alive. The webhook is only the fast path; if Trello, the network or the task is down, every answer is still processed once things recover.
 
-## What you need
+`test.mjs` simulates Trello, the task's fire endpoint, outages and a clock (27 checks; `node automation/trello-fire/test.mjs`, Node 20 or newer). Nothing here has been run against the real services. Details marked *unverified* come from memory of those services' docs.
 
-| Item | Where it comes from |
-| --- | --- |
-| Trello API key, token and secret | trello.com/power-ups/admin: make a Power-Up (any name), generate an API key, then the token link on that page. The same page shows the secret. Read access is enough. *Unverified:* exact page layout. |
-| Cloudflare account | Free tier, personal email works. *Unverified:* current free limits (I believe they are far above this workload). |
-| The task's fire token | The trigger's token, regenerated. Never put it in chat or this repo. |
+## What Brandon sees
+
+| On the card | Meaning | What to do |
+| --- | --- | --- |
+| Label **Processing** | Your answer was received. Claude is working on it. | Nothing. A reply follows in about 15 seconds. |
+| Label **Delayed** (with Processing) | The start was refused or slow. It is retrying by itself. | Nothing. No need to follow up; the reply will come, or Daniel is alerted. |
+| A `[Claude] ...` comment | The reply. Both labels disappear. | Move to the next card. |
+
+## Why it is safe to repeat (idempotent)
+
+The unit of work is **one answer = one Trello comment id**.
+
+- A job record per comment id means a re-delivered event, or the webhook plus the catch-up scan, never fires twice for one answer.
+- A run is started again only when it provably did not start (rate limit, 5xx, network), or when no reply appeared after 3 minutes. At most 3 runs per answer, then an alert.
+- One run in flight per card. A second answer on the same card waits until the first run's window passes, and is dropped if Claude has already replied to it.
+- Labels: adding one that is there, or removing one that is not, is ignored. Housekeeping (label off, move to Done) acts only on a card that is complete, labelled, and whose last comment is Claude's reply, so repeating it changes nothing.
+- The task's own guard (newest comment starts `[Claude]`, so stop) makes a duplicate run harmless.
+- The Worker never posts comments on answer cards. A comment would change which comment is newest and could stop the task. It uses labels, and an alerts card.
+- The hourly cap: it stays at 28 fires an hour (the task allows 30) and queues the rest for the next hour.
 
 ## Settings the Worker reads
 
-Add each as a Worker setting. Mark the secrets as encrypted/secret.
+Add each under the Worker's **Settings**, then **Variables and Secrets**. Mark the secrets.
 
 | Name | Value | Secret? |
 | --- | --- | --- |
 | `TRELLO_API_KEY` | your Trello API key | yes |
-| `TRELLO_TOKEN` | your Trello token | yes |
-| `TRELLO_SECRET` | your Trello secret, used to check that calls really come from Trello | yes |
+| `TRELLO_TOKEN` | a Trello token with **read and write** access (see below) | yes |
+| `TRELLO_SECRET` | your Trello secret, used to check calls really come from Trello | yes |
 | `ROUTINE_TOKEN` | the task's fire token | yes |
 | `ROUTINE_ID` | `trig_0144VbHFeEZfeDdwdvhD1H1z` | no |
-| `LABEL_ID` | `6ae29cf4c78dfc73c3e1222e` (the "Needs Human" label) | no |
+| `CALLBACK_URL` | `https://trello-fire.daniel-adler-raz.workers.dev` | no |
 | `ALLOWED_MEMBERS` | `5fdec14aebf8fd74cdc04218,61f9d494d8d181848ea421ea` (Daniel, Brandon) | no |
-| `CALLBACK_URL` | the Worker's public URL, exactly as you register it with Trello | no |
+| `LABEL_ID` | `6ae29cf4c78dfc73c3e1222e` ("Needs Human") | no |
+| `PROCESSING_LABEL_ID` | the id of the new "Processing" label | no |
+| `DELAYED_LABEL_ID` | the id of the new "Delayed" label | no |
+| `DONE_LIST_ID` | `6ae29cf4c78dfc73c3e11d91` | no |
+| `BOARD_ID` | `6ae29cf4c78dfc73c3e11d9a` | no |
+| `ALERT_CARD_ID` | `6af985f210a35c810d376fc1` (the "Dev Pulse alerts" card) | no |
 
-Optional: a KV namespace bound as `SEEN`. It lets the Worker ignore an event Trello delivers twice. Without it duplicates can start two sessions.
+The write token: open `https://trello.com/1/authorize?expiration=never&scope=read,write&response_type=token&name=DevPulseBridge&key=YOUR_KEY`, click Allow, and use the new token. The old read-only token cannot add labels or re-register the webhook. After switching, revoke the old one.
 
-## Steps
+## One-time setup in Cloudflare (labels in Trello first)
 
-1. Create a Worker in Cloudflare, paste `worker.mjs` as its code, and add the settings above. Note its URL.
-2. Register the webhook with Trello. The board id is `6ae29cf4c78dfc73c3e11d9a`:
-   ```bash
-   curl -X POST "https://api.trello.com/1/webhooks/?key=$TRELLO_API_KEY&token=$TRELLO_TOKEN" \
-     -d "callbackURL=$CALLBACK_URL" -d "idModel=6ae29cf4c78dfc73c3e11d9a" -d "description=Dev Pulse processor"
-   ```
-   Trello checks the URL first (a HEAD request), then sends every board event to it. The Worker ignores everything except comments.
-3. Turn off the Make scenario so nothing fires twice.
-4. Test on a card that has the label: comment on it, and check that one session starts and Claude replies. Then check that Claude's own `[Claude]` reply does not start another.
+1. **Trello:** create two labels on the Roblox Agile Sprint Board named exactly `Processing` and `Delayed`. Tell me, and I will read their ids from here. Click **Watch** on the "Dev Pulse alerts" card so Trello notifies you.
+2. **Storage:** in Cloudflare, create a **KV namespace** (name it `dev-pulse-state`). On the Worker, add a **binding** to it with the variable name `STATE`. *Unverified:* the exact menu names. Without it the Worker still fires once per comment, but cannot retry, dedupe or reconcile.
+3. **Schedule:** on the Worker, add a **Cron Trigger** with `*/5 * * * *`.
+4. **Code:** replace the Worker's code with the contents of `worker.mjs` (it has no extra exports, so it deploys as is), then add the new settings above, and deploy.
+5. **Webhook:** no change. The existing registration keeps working. The Worker re-registers it itself if it ever goes missing.
 
-## Known limits
+## Limits to know
 
-- **No waiting period.** Two comments a few seconds apart start two sessions at once, and both could act on the same newest comment. Fixing this properly needs a Durable Object (a timer per card). Not done.
-- **Trello switches off webhooks that keep failing.** If answers stop being processed, check that the webhook still exists (`GET https://api.trello.com/1/tokens/$TRELLO_TOKEN/webhooks?key=$TRELLO_API_KEY`).
-- **Every board event reaches the Worker,** not only comments. That is a lot of requests for a busy board, but each is cheap.
-- **Signature and registration details are *unverified*.** The signature check follows Trello's documented scheme as I remember it (HMAC-SHA1 of body plus callback URL, base64). If real calls come back "bad signature", compare against Trello's webhook docs.
-- **The fire token spends your usage.** Anyone with it can start runs. Regenerate it if it leaks.
+- **Two answers a few seconds apart on one card** are handled one at a time, but both are answered by runs that each read the newest comment. KV is not atomic, so a rare double fire is possible. The task's loop guard and its check-before-write steps make that harmless.
+- **The task's own cap is 30 fires an hour** (100 for the account). The Worker holds the 29th and later until the next hour.
+- **Free tiers:** I believe Workers, KV and cron triggers have free allowances far above this use, but I have not verified current limits.
+- **The webhook receives every board event,** not only comments. Each non-comment event is ignored in a few milliseconds.

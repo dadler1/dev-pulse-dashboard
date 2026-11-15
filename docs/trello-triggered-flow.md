@@ -18,9 +18,19 @@ The older button path still works for Daniel (Mark as Resolved, then Send to Cla
 | --- | --- | --- |
 | Label | "Needs Human" on the Roblox Agile Sprint Board. It marks a card that only a person can move. It replaced the "Daniel:" title prefix. | Trello label id `6ae29cf4c78dfc73c3e1222e` |
 | Webhook | Trello calls the Worker for every event on the board. | Registered once on the board (id `6ae29cf4c78dfc73c3e11d9a`) |
-| Worker | Ignores everything except new comments. Passes a comment only if: its author is Daniel or Brandon, it does not start with `[Claude]`, the card is not archived, and the card has the label. Then fires the task once. Never retries. | Cloudflare Worker `trello-fire`; code in [../automation/trello-fire/](../automation/trello-fire/) |
+| Worker | Fast path: for a comment by Daniel or Brandon on a labelled, unarchived card that does not start `[Claude]`, it puts a **Processing** label on the card at once and fires the task. Safety net: every 5 minutes a cron trigger retries refused fires, re-fires a run that never replied, finds comments the webhook missed, tidies completed cards and checks the webhook is alive. See [Delivery guarantees](#delivery-guarantees). | Cloudflare Worker `trello-fire`; code and setup in [../automation/trello-fire/](../automation/trello-fire/) |
 | Task | A scheduled task with no schedule and an API trigger. Each fire starts a new session that reads the card named in the fire text. | "Dev Pulse Processor - Live" (`trig_0144VbHFeEZfeDdwdvhD1H1z`); prompt text in [triggered-processor-prompt.md](triggered-processor-prompt.md) |
 | Dashboard | Shows what waits on a person: the "Waiting on you" table reads Trello live when the page is opened (labelled cards, or the old "Daniel:" prefix), and falls back to the recorded copy when it cannot. | The artifact |
+
+## Delivery guarantees
+
+Brandon should never have to follow up. Every answer gets one of three things, with no action from them:
+
+- **Processing** label within about a second: it was received.
+- **A `[Claude]` reply** in about 15 seconds: it was handled. Both labels disappear.
+- **Delayed** label: the start was refused or slow and it is retrying. If a card is still unanswered after 3 runs, an alert comment appears on the "Dev Pulse alerts" card (watch it), and the retries continue.
+
+The work is idempotent: the unit is one answer (one Trello comment id), so repeating any step, from a re-delivered webhook to a re-fired run, changes nothing the second time. The processor checks before it writes and posts its reply last, because that reply is what the Worker watches for. Full details and the setup are in [../automation/trello-fire/README.md](../automation/trello-fire/README.md).
 
 ## Rules that keep it safe
 
@@ -49,6 +59,6 @@ The older button path still works for Daniel (Mark as Resolved, then Send to Cla
 
 ## Known limits
 
-- **Two comments seconds apart start two sessions** that can both act on the same newest comment. Fixing it needs a per-card timer; not built.
+- **Two answers seconds apart on one card** are queued so only one run is in flight, but the storage is not atomic, so a rare double fire is possible. The processor's check-before-write steps and its loop guard make that harmless.
 - **Trello's search lags** a few minutes behind label changes, so the dashboard can show a card that has just lost its label until the index catches up.
 - **Brandon on a free plan** probably cannot use the dashboard's live read or the Mark as Resolved buttons (the artifact's Editor role and connector calls are limited). Commenting on the card in Trello works for them without any of that.
