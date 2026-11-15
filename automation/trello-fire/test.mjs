@@ -19,7 +19,7 @@ function world({ kv = true } = {}) {
   w.event = (a) => ({ action: a });
   w.env = { ...BASE_ENV };
   if (kv) w.env.STATE = { get: async (k) => (w.kv.has(k) ? w.kv.get(k) : null), put: async (k, v) => { w.kv.set(k, v); }, list: async ({ prefix }) => ({ keys: [...w.kv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }) };
-  const res = (status, body, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: { get: (h) => headers[h.toLowerCase()] ?? null }, json: async () => body });
+  const res = (status, body, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: { get: (h) => headers[h.toLowerCase()] ?? null }, json: async () => body, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
   w.f = async (url, opts = {}) => {
     const u = new URL(url), m = opts.method || 'GET', p = u.pathname.replace('/1', ''), q = u.searchParams;
     if (u.host === 'api.anthropic.com') {
@@ -27,7 +27,12 @@ function world({ kv = true } = {}) {
       const next = w.fireQueue.shift(); if (next === 'throw') throw new Error('network');
       return next ? res(next.status, {}, next.headers || {}) : res(200, {});
     }
+    if (w.env.TRELLO_TOKEN === 'bad' && u.host === 'api.trello.com') return res(401, 'invalid token');
     let mm;
+    if (p === '/members/me') return res(200, { username: 'x' });
+    if (p === '/boards/B1') return res(200, { name: 'board' });
+    if (p === '/boards/B1/labels') return res(200, [{ id: 'NH' }, { id: 'PR' }]);
+    if (p === '/cards/ALERT') return res(200, { name: 'alerts' });
     if ((mm = p.match(/^\/cards\/([^/]+)$/)) && m === 'GET') return w.cards[mm[1]] ? res(200, { ...w.cards[mm[1]] }) : res(404, null);
     if ((mm = p.match(/^\/cards\/([^/]+)$/)) && m === 'PUT') { w.cards[mm[1]].idList = q.get('idList'); w.puts.push(['move', mm[1], q.get('idList')]); return res(200, {}); }
     if ((mm = p.match(/^\/cards\/([^/]+)\/actions$/)) && m === 'GET') return res(200, (w.comments[mm[1]] || []).slice(0, Number(q.get('limit') || 10)));
@@ -145,5 +150,16 @@ const MIN = 60000;
   const mkReq = (h) => ({ headers: { get: () => h } });
   const ok = await W.validSignature(mkReq(good), body, BASE_ENV), bad = await W.validSignature(mkReq('AAAA'), body, BASE_ENV);
   check('14 signature: valid accepted, invalid rejected', ok && !bad); }
+
+// 15. The self-test reports problems without showing values.
+{ const w = world(); w.env.DIAG_KEY = 'k'; w.env.TRELLO_TOKEN = 'bad'; w.env.TRELLO_API_KEY = ' padded ';
+  const r = await W.diag(w.env, w.C()); const j = await r.json();
+  check('15a self-test: a bad token shows as 401 and a padded key is flagged',
+    j.trello['whoami (key + token)'].status === 401 && /SPACE/.test(j.settings.TRELLO_API_KEY), JSON.stringify(j));
+  check('15b self-test: never echoes a secret value', !JSON.stringify(j).includes('shh') && !JSON.stringify(j).includes('secret'));
+  const L = world(); const lj = await (await W.diag(L.env, L.C())).json();
+  check('15d self-test: a label id that is not on the board is flagged', /NOT FOUND/.test(lj.trello['label DELAYED_LABEL_ID']) && /found/.test(lj.trello['label LABEL_ID']), JSON.stringify(lj.trello));
+  const v = world(); const ok = await (await W.diag(v.env, v.C())).json();
+  check('15c self-test: healthy setup reports 200 and a working KV', ok.trello['whoami (key + token)'].status === 200 && ok.kv.read === 'ok'); }
 
 process.exit(failed ? 1 : 0);

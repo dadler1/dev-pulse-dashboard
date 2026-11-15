@@ -24,6 +24,11 @@ const JOB_TTL = 3 * 24 * 3600;         // seconds a job record is kept
 
 export default {
   async fetch(request, env, ctx) {
+    // Self-test: GET /?diag=<DIAG_KEY> (only when the DIAG_KEY setting exists) reports which settings and calls work. No secret is shown.
+    if (request.method === 'GET') {
+      const u = new URL(request.url);
+      if (env.DIAG_KEY && u.searchParams.get('diag') === env.DIAG_KEY) return diag(env);
+    }
     // Trello checks the URL with HEAD when you register the webhook; it must answer 200.
     if (request.method === 'HEAD' || request.method === 'GET') return new Response('ok');
     if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
@@ -67,7 +72,11 @@ async function trello(C, method, path, query = {}) {
   } catch (e) { return { ok: false, status: 0, json: async () => null }; }
 }
 async function trelloJson(C, method, path, query) { const r = await trello(C, method, path, query); return r.ok ? r.json() : null; }
-const cardInfo = (C, id) => trelloJson(C, 'GET', `/cards/${id}`, { fields: 'closed,idLabels,idList,dueComplete,shortLink' });
+async function cardInfo(C, id) {
+  const r = await trello(C, 'GET', `/cards/${id}`, { fields: 'closed,idLabels,idList,dueComplete,shortLink' });
+  if (!r.ok) { log('card lookup failed for', id, 'HTTP status', r.status, '(0 = the request could not be sent; 401 = bad key or token; 404 = no such card)'); return null; }
+  return r.json();
+}
 const comments = async (C, id) => (await trelloJson(C, 'GET', `/cards/${id}/actions`, { filter: 'commentCard', limit: 10 })) || [];
 // Adding a label that is already there, or removing one that is not, is fine: both are ignored.
 async function label(C, cardId, labelId, on) {
@@ -229,6 +238,32 @@ async function health(C) {
   if (mine.active === false) { await trello(C, 'PUT', `/webhooks/${mine.id}`, { active: true }); return alert(C, 'The Trello webhook had been switched off, so I switched it back on.'); }
 }
 
+// ---------- self-test (reports statuses and lengths, never values) ----------
+async function diag(env, C = mk(env)) {
+  const names = ['TRELLO_API_KEY', 'TRELLO_TOKEN', 'TRELLO_SECRET', 'ROUTINE_TOKEN', 'ROUTINE_ID', 'CALLBACK_URL', 'ALLOWED_MEMBERS', 'LABEL_ID', 'PROCESSING_LABEL_ID', 'DELAYED_LABEL_ID', 'DONE_LIST_ID', 'BOARD_ID', 'ALERT_CARD_ID'];
+  const out = { note: 'Statuses and lengths only. 200 = working, 401 = bad key or token, 404 = wrong id, 0 = request could not be sent.', settings: {}, trello: {}, kv: null };
+  for (const n of names) { const v = env[n]; const str = v === undefined || v === null ? '' : String(v); out.settings[n] = !str ? 'MISSING' : (str !== str.trim() ? `set, length ${str.length}, HAS A LEADING/TRAILING SPACE OR LINE BREAK` : `set, length ${str.length}`); }
+  const probe = async (label, path, q) => {
+    const r = await trello(C, 'GET', path, q);
+    let body = ''; try { body = (await r.text()).slice(0, 120); } catch (e) {}
+    out.trello[label] = { status: r.status, body: r.ok ? 'ok' : body };
+    return r;
+  };
+  await probe('whoami (key + token)', '/members/me', { fields: 'username' });
+  if (env.BOARD_ID) {
+    await probe('board BOARD_ID', `/boards/${env.BOARD_ID}`, { fields: 'name' });
+    const lr = await trello(C, 'GET', `/boards/${env.BOARD_ID}/labels`, { fields: 'name' });
+    if (lr.ok) { const ids = (await lr.json()).map((l) => l.id); for (const n of ['LABEL_ID', 'PROCESSING_LABEL_ID', 'DELAYED_LABEL_ID']) out.trello['label ' + n] = ids.includes(env[n]) ? 'found on the board' : 'NOT FOUND on the board (wrong id?)'; }
+  }
+  if (env.ALERT_CARD_ID) await probe('alerts card ALERT_CARD_ID', `/cards/${env.ALERT_CARD_ID}`, { fields: 'name' });
+  const hr = await trello(C, 'GET', `/tokens/${env.TRELLO_TOKEN}/webhooks`);
+  if (hr.ok) out.trello.webhooks = (await hr.json()).map((h) => ({ callbackURLMatches: h.callbackURL === env.CALLBACK_URL, active: h.active, consecutiveFailures: h.consecutiveFailures }));
+  else out.trello.webhooks = { status: hr.status };
+  if (!env.STATE) out.kv = 'NOT BOUND: add a KV binding named exactly STATE';
+  else { try { await env.STATE.put('diag:test', '1', { expirationTtl: 60 }); out.kv = { write: 'ok', read: (await env.STATE.get('diag:test')) === '1' ? 'ok' : 'FAILED' }; } catch (e) { out.kv = { error: String(e).slice(0, 120) }; } }
+  return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json' } });
+}
+
 function skip(why) { log('skipped:', why); return { skipped: why }; }
 
 // Trello signs each call: base64(HMAC-SHA1(secret, body + callbackURL)) in X-Trello-Webhook.
@@ -245,4 +280,4 @@ async function validSignature(request, body, env) {
 }
 
 // Test hook only: set globalThis.__TEST__ before importing to reach the internals. Has no effect in production.
-if (globalThis.__TEST__) globalThis.__WORKER__ = { mk, onEvent, reconcile, validSignature, tryFire, settle, housekeeping, STALE_MS, MAX_FIRES, RATE_PER_HOUR };
+if (globalThis.__TEST__) globalThis.__WORKER__ = { diag, mk, onEvent, reconcile, validSignature, tryFire, settle, housekeeping, STALE_MS, MAX_FIRES, RATE_PER_HOUR };
