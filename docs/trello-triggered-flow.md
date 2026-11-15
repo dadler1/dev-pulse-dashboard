@@ -30,6 +30,8 @@ Brandon should never have to follow up. Every answer gets one of three things, w
 - **A `[Claude]` reply** in about 15 seconds: it was handled. Both labels disappear.
 - **Delayed** label: the start was refused or slow and it is retrying. If a card is still unanswered after 3 runs, an alert comment appears on the "Dev Pulse alerts" card (watch it), and the retries continue.
 
+Several answers on one card in a row are answered together: the processor reads every human comment after its last reply as one answer, and the Worker runs one session per card at a time, newest answer wins.
+
 The work is idempotent: the unit is one answer (one Trello comment id), so repeating any step, from a re-delivered webhook to a re-fired run, changes nothing the second time. The processor checks before it writes and posts its reply last, because that reply is what the Worker watches for. Full details and the setup are in [../automation/trello-fire/README.md](../automation/trello-fire/README.md).
 
 ## Rules that keep it safe

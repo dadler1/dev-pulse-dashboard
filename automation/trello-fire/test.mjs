@@ -70,7 +70,7 @@ const MIN = 60000;
 
 // 2. The same event delivered twice, and delivered by the catch-up scan as well: still one run.
 { const w = world(); w.card('c1'); const a = w.say('c1', 'a1', 'Answer');
-  await W.onEvent(w.C(), w.event(a)); await W.onEvent(w.C(), w.event(a)); await W.reconcile(w.C());
+  await W.onEvent(w.C(), w.event(a)); await W.onEvent(w.C(), w.event(a)); w.t += 61000; await W.reconcile(w.C());
   check('2 duplicate delivery and scan: one fire', w.fires.length === 1, JSON.stringify(w.fires)); }
 
 // 3. The task refuses with a rate limit: queue it, mark Delayed, retry after the wait, never earlier.
@@ -99,7 +99,8 @@ const MIN = 60000;
 
 // 6. The webhook missed a comment: the catch-up scan finds it.
 { const w = world(); w.card('c1'); w.say('c1', 'a1', 'Missed answer'); await W.reconcile(w.C());
-  check('6 missed webhook: scan creates the job and fires', w.fires.length === 1 && w.job('a1').status === 'fired'); }
+  check('6a a comment under a minute old is left to the webhook', w.fires.length === 0); w.t += 61000; await W.reconcile(w.C());
+  check('6b missed webhook: scan creates the job and fires', w.fires.length === 1 && w.job('a1').status === 'fired'); }
 
 // 7. The hourly cap: wait for the next hour instead of being refused.
 { const w = world(); w.card('c1'); w.kv.set('rate:' + Math.floor(w.t / 3600000), JSON.stringify(W.RATE_PER_HOUR));
@@ -162,4 +163,33 @@ const MIN = 60000;
   const v = world(); const ok = await (await W.diag(v.env, v.C())).json();
   check('15c self-test: healthy setup reports 200 and a working KV', ok.trello['whoami (key + token)'].status === 200 && ok.kv.read === 'ok'); }
 
-process.exit(failed ? 1 : 0);
+// 16. Two quick answers from one person on a card: the first run replies to both, so there is exactly one run and one reply.
+{ const w = world(); w.card('c1');
+  await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'First part')));
+  w.t += 4000; await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'And the second part')));
+  check('16a the second answer waits, one run in flight', w.fires.length === 1 && w.job('a2').status === 'queued');
+  w.t += 10000; const r = w.say('c1', 'r1', '[Claude] handled both'); await W.onEvent(w.C(), w.event(r));
+  check('16b the reply covers both answers: both closed, no second run', w.fires.length === 1 && w.job('a1').status === 'done' && w.job('a2').status === 'done' && !w.cards.c1.idLabels.includes('PR')); }
+
+// 17. A second answer arrives after the run already read the card and replied: the next run starts the moment that reply appears.
+{ const w = world(); w.card('c1');
+  await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'First')));
+  w.t += 9000; const r = w.say('c1', 'r1', '[Claude] handled the first');          // reply lands, its event not yet processed
+  w.t += 1000; await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'Actually, also this')));
+  check('17a the late answer does not start a second run while the first job is open', w.fires.length === 1);
+  await W.onEvent(w.C(), w.event(r));
+  check('17b the reply settles the first job and starts one run for the late answer', w.fires.length === 2 && w.job('a1').status === 'done' && w.job('a2').status === 'fired', JSON.stringify([w.fires.length, w.job('a2')])); }
+
+// 18. The catch-up scan finds an older comment after a newer one already started a run: no second run (the observed double reply).
+{ const w = world(); w.card('c1'); w.say('c1', 'a1', 'Older, missed by the webhook'); w.t += 600000;
+  await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'Newer, delivered by the webhook')));
+  await W.reconcile(w.C());
+  check('18 older comment found by the scan while a run is in flight: still one run', w.fires.length === 1, String(w.fires.length)); }
+
+// 19. Older answers that never started are folded into the newest one.
+{ const w = world(); w.card('c1'); w.fireQueue = [{ status: 503 }];
+  await W.onEvent(w.C(), w.event(w.say('c1', 'a1', 'First')));          // refused: queued with a backoff
+  w.t += 1000; await W.onEvent(w.C(), w.event(w.say('c1', 'a2', 'Second')));
+  check('19 queued older answer is merged into the newest: one run for both', w.fires.length === 2 && w.job('a1').status === 'merged' && w.job('a2').status === 'fired', JSON.stringify([w.fires.length, w.job('a1').status, w.job('a2').status])); }
+
+console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

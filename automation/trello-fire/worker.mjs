@@ -18,6 +18,7 @@ const STALE_MS = 3 * 60 * 1000;        // a fired run with no reply after this i
 const MAX_FIRES = 3;                   // runs started for one answer before we alert
 const MAX_TRIES = 6;                   // refused attempts for one answer before we alert
 const RATE_PER_HOUR = 28;              // the task allows 30 fires an hour; stay under it
+const SCAN_GRACE_MS = 60 * 1000;       // the catch-up scan ignores comments newer than this: the webhook is still handling them
 const SCAN_LIMIT = 10;                 // comments examined per reconcile run (stays under the subrequest cap)
 const HEALTH_MS = 60 * 60 * 1000;      // webhook health check interval
 const JOB_TTL = 3 * 24 * 3600;         // seconds a job record is kept
@@ -117,13 +118,12 @@ async function onComment(C, a) {
   const st = store(C); const idx = (await st.get('card:' + card.id)) || [];
   if (!idx.includes(job.id)) await st.put('card:' + card.id, idx.concat(job.id), JOB_TTL);
   await label(C, card.id, C.env.PROCESSING_LABEL_ID, true); // acknowledgement: instant, and not a comment
-  return tryFire(C, job);
+  if (!C.env.STATE) return tryFire(C, job);               // no storage: cannot track per-card state, so just fire once
+  return nextForCard(C, card.id);
 }
 
 async function tryFire(C, job) {
   const env = C.env, now = C.now(), st = store(C);
-  const lock = await st.get('lock:' + job.cardId);       // at most one run in flight per card
-  if (lock && lock.job !== job.id && lock.until > now) { job.status = 'queued'; job.nextTry = lock.until + 5000; await putJob(C, job); return { queued: 'card busy' }; }
   const hk = 'rate:' + Math.floor(now / 3600000), used = (await st.get(hk)) || 0;
   if (used >= RATE_PER_HOUR) {                            // stay under the task's hourly cap: wait for the next hour
     job.status = 'queued'; job.nextTry = (Math.floor(now / 3600000) + 1) * 3600000 + 5000; await putJob(C, job);
@@ -141,7 +141,7 @@ async function tryFire(C, job) {
   job.tries = (job.tries || 0) + 1;
   if (r && r.ok) {
     job.status = 'fired'; job.fires = (job.fires || 0) + 1; job.lastFire = now; job.nextTry = 0;
-    await st.put(hk, used + 1, 7200); await st.put('lock:' + job.cardId, { job: job.id, until: now + 150000 }, 200);
+    await st.put(hk, used + 1, 7200);
     await putJob(C, job);
     log('fired', job.shortLink, r.status);
     return { fired: r.status };
@@ -157,6 +157,24 @@ async function tryFire(C, job) {
   return { queued: status };
 }
 
+// One run in flight per card, and the newest answer wins. A run reads every human comment after the last "[Claude]" reply on the card
+// and answers them together, so an older answer that has not started is folded into the newest one instead of getting its own run.
+// A newer answer that arrives while a run is in flight waits: if that run's reply covers it, nothing more starts; if the reply came
+// before it, settle() starts the next run the moment the reply appears.
+async function nextForCard(C, cardId) {
+  const st = store(C), now = C.now(), jobs = [];
+  for (const id of (await st.get('card:' + cardId)) || []) { const j = await getJob(C, id); if (j && j.status !== 'done' && j.status !== 'merged') jobs.push(j); }
+  if (!jobs.length) return { idle: true };
+  if (jobs.some((j) => j.status === 'fired' && now - j.lastFire <= STALE_MS)) return { waiting: 'a run is in flight' };
+  jobs.sort((x, y) => Date.parse(y.answerAt) - Date.parse(x.answerAt));
+  const [newest, ...older] = jobs;
+  if (await replied(C, newest)) return settle(C, cardId);          // already answered: nothing to start
+  for (const j of older) if (j.status === 'queued' || j.status === 'fired') { j.status = 'merged'; await putJob(C, j); }
+  if (newest.status === 'alerted' || (newest.status === 'fired' && newest.fires >= MAX_FIRES)) return { waiting: 'alerted' };
+  if (newest.status === 'queued' && newest.nextTry > now) return { waiting: 'retry not due' };
+  return tryFire(C, newest);
+}
+
 const replied = async (C, job) => (await comments(C, job.cardId)).some((c) => isClaude(c.data && c.data.text) && Date.parse(c.date) > Date.parse(job.answerAt));
 
 // A reply has appeared: close any job it answers, then remove the working labels and finish housekeeping.
@@ -164,11 +182,12 @@ async function settle(C, cardId) {
   const st = store(C); const idx = (await st.get('card:' + cardId)) || []; const left = [];
   for (const id of idx) {
     const job = await getJob(C, id);
-    if (!job || job.status === 'done') continue;
+    if (!job || job.status === 'done' || job.status === 'merged') continue;
     if (await replied(C, job)) { job.status = 'done'; await putJob(C, job); } else left.push(id);
   }
   await st.put('card:' + cardId, left, JOB_TTL);
   if (left.length === 0) { await label(C, cardId, C.env.PROCESSING_LABEL_ID, false); await label(C, cardId, C.env.DELAYED_LABEL_ID, false); }
+  else await nextForCard(C, cardId);                       // an answer arrived after that reply: start the next run now
   return housekeeping(C, cardId);
 }
 
@@ -201,11 +220,11 @@ async function advance(C, job) {
   const now = C.now();
   if (job.status === 'queued' && job.nextTry <= now) {
     if (await replied(C, job)) return settle(C, job.cardId);       // someone already answered it
-    return tryFire(C, job);
+    return nextForCard(C, job.cardId);
   }
   if (job.status === 'fired' && now - job.lastFire > STALE_MS) {
     if (await replied(C, job)) return settle(C, job.cardId);
-    if (job.fires < MAX_FIRES) { await label(C, job.cardId, C.env.DELAYED_LABEL_ID, true); return tryFire(C, job); }
+    if (job.fires < MAX_FIRES) { await label(C, job.cardId, C.env.DELAYED_LABEL_ID, true); return nextForCard(C, job.cardId); }
     job.status = 'alerted'; await putJob(C, job);
     await label(C, job.cardId, C.env.DELAYED_LABEL_ID, true);
     return alert(C, `Card ${job.shortLink}: ${job.fires} runs started and none replied. Look at the task's history. It will keep checking for a reply.`);
@@ -216,14 +235,16 @@ async function advance(C, job) {
 async function scan(C) {
   const st = store(C), env = C.env;
   if (!env.BOARD_ID) return;
+  const cutoff = C.now() - SCAN_GRACE_MS;                  // the webhook gets a head start on anything newer than this
   const meta = (await st.get('meta:lastScan')) || new Date(C.now() - 15 * 60000).toISOString();
   const acts = await trelloJson(C, 'GET', `/boards/${env.BOARD_ID}/actions`, { filter: 'commentCard', since: meta, limit: 50 });
-  if (!Array.isArray(acts) || !acts.length) { await st.put('meta:lastScan', new Date(C.now()).toISOString()); return; }
-  const ordered = acts.slice().sort((x, y) => Date.parse(x.date) - Date.parse(y.date));
+  const ripe = Array.isArray(acts) ? acts.filter((a) => Date.parse(a.date) <= cutoff) : [];
+  if (!Array.isArray(acts) || !ripe.length) { if (Array.isArray(acts)) await st.put('meta:lastScan', new Date(cutoff).toISOString()); return; }
+  const ordered = ripe.slice().sort((x, y) => Date.parse(x.date) - Date.parse(y.date));
   const batch = ordered.slice(0, SCAN_LIMIT); let last = meta;
   for (const a of batch) { await onComment(C, a); last = a.date; }
   // More than one batch: continue from the last one handled. Otherwise move past everything seen.
-  await st.put('meta:lastScan', ordered.length > SCAN_LIMIT ? last : new Date(C.now()).toISOString());
+  await st.put('meta:lastScan', ordered.length > SCAN_LIMIT ? last : new Date(cutoff).toISOString());
 }
 
 async function health(C) {
@@ -281,4 +302,4 @@ async function validSignature(request, body, env) {
 }
 
 // Test hook only: set globalThis.__TEST__ before importing to reach the internals. Has no effect in production.
-if (globalThis.__TEST__) globalThis.__WORKER__ = { diag, mk, onEvent, reconcile, validSignature, tryFire, settle, housekeeping, STALE_MS, MAX_FIRES, RATE_PER_HOUR };
+if (globalThis.__TEST__) globalThis.__WORKER__ = { diag, mk, onEvent, reconcile, validSignature, tryFire, settle, housekeeping, nextForCard, STALE_MS, MAX_FIRES, RATE_PER_HOUR };

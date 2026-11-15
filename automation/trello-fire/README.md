@@ -5,7 +5,7 @@ A Cloudflare Worker between Trello and the scheduled task "Dev Pulse Processor -
 - **Fast path (webhook).** When Daniel or Brandon comments on a card labelled "Needs Human", it puts a **Processing** label on the card within about a second, then fires the task.
 - **Safety net (cron, every 5 minutes).** It retries a fire that was refused, re-fires a run that never replied, finds comments the webhook missed, tidies completed cards, and checks the webhook is still alive. The webhook is only the fast path; if Trello, the network or the task is down, every answer is still processed once things recover.
 
-`test.mjs` simulates Trello, the task's fire endpoint, outages and a clock (31 checks; `node automation/trello-fire/test.mjs`, Node 20 or newer). Nothing here has been run against the real services. Details marked *unverified* come from memory of those services' docs.
+`test.mjs` simulates Trello, the task's fire endpoint, outages and a clock (checks; `node automation/trello-fire/test.mjs`, Node 20 or newer). Nothing here has been run against the real services. Details marked *unverified* come from memory of those services' docs.
 
 ## What Brandon sees
 
@@ -21,7 +21,7 @@ The unit of work is **one answer = one Trello comment id**.
 
 - A job record per comment id means a re-delivered event, or the webhook plus the catch-up scan, never fires twice for one answer.
 - A run is started again only when it provably did not start (rate limit, 5xx, network), or when no reply appeared after 3 minutes. At most 3 runs per answer, then an alert.
-- One run in flight per card. A second answer on the same card waits until the first run's window passes, and is dropped if Claude has already replied to it.
+- One run in flight per card, newest answer wins. A second answer waits for the first run's reply and is dropped if that reply already covers it; an older answer that never started is merged into the newest.
 - Labels: adding one that is there, or removing one that is not, is ignored. Housekeeping (label off, move to Done) acts only on a card that is complete, labelled, and whose last comment is Claude's reply, so repeating it changes nothing.
 - The task's own guard (newest comment starts `[Claude]`, so stop) makes a duplicate run harmless.
 - The Worker never posts comments on answer cards. A comment would change which comment is newest and could stop the task. It uses labels, and an alerts card.
@@ -70,7 +70,7 @@ With the `DIAG_KEY` setting added, open `https://<worker>.workers.dev/?diag=<DIA
 
 ## Limits to know
 
-- **Two answers a few seconds apart on one card** are handled one at a time, but both are answered by runs that each read the newest comment. KV is not atomic, so a rare double fire is possible. The task's loop guard and its check-before-write steps make that harmless.
+- **Several answers on one card** are folded together: one run at a time per card, and the newest answer wins. The task reads every human comment after its last reply and answers them in one reply. An answer that arrives while a run is in flight waits; if that run's reply does not cover it, the next run starts the moment the reply appears. The catch-up scan ignores comments under a minute old, so the webhook and the scan do not both start a run. KV is not atomic, so two events in the same instant could still start two runs; the task's loop guard makes that harmless.
 - **The task's own cap is 30 fires an hour** (100 for the account). The Worker holds the 29th and later until the next hour.
 - **Free tiers:** I believe Workers, KV and cron triggers have free allowances far above this use, but I have not verified current limits.
 - **The webhook receives every board event,** not only comments. Each non-comment event is ignored in a few milliseconds.
