@@ -8,7 +8,7 @@ A card appears in the Backlog list:
 
 - Name starts `[Dashboard]`, followed by the ask in plain words.
 - Label **For Game Project**.
-- Description: `Handoff from card #N, comment <id>, answered by <person> on <date>`, then `Ask:`, `Why:` (the person's own words), `Done when:`, `Urgency:`.
+- Description: `Handoff from card #N, comment <id>, answered by <person> on <date>`, then `Ask:`, `Why:` (the person's own words), `Done when:`, `Commands:` (`allowed` or `not allowed`: whether the handling session may run checks, scripts or tools, or only read and reply; the poller's headless session should follow it), `Urgency:`.
 
 It also shows in the dashboard's **Waiting on the game side** table (live from Trello), with days waiting. If nobody picks it up within a day, Daniel gets a push reminder every day. An urgent handoff also gets a Needs Human card for a person, because only a person can start the game side.
 
