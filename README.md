@@ -18,7 +18,7 @@ This takes about ten seconds and needs no button, no long-lived session and no p
 
 ## Who does what
 
-- **Dashboard agent (this repo):** the page, the exporter, the processor task and the Worker. It reads and writes Trello and the dashboard database. It never edits the game repo and never changes ledger statuses.
+- **Dashboard agent (this repo):** the page, the exporter, the processor task and the Worker. It reads and writes Trello and the dashboard database. **Its only access to the game project is the exporter reading the game repo's text files and git history, read-only.** It never edits the game repo, never touches Studio or a Roblox API key, and never changes ledger statuses.
 - **Game project agents (the game repo, on Daniel's computer):** they own the game. A decision that needs a game-repo change reaches them as a Backlog card starting `[Dashboard]`; cloud sessions cannot message them directly.
 
 ## Repository map
@@ -48,4 +48,3 @@ None are stored here. The Trello key, token and secret and the processor task's 
 - Brandon is on a free Claude plan, so the page's live Trello read and the Mark as Resolved buttons probably do not work for them. Commenting on a labelled card in Trello works without any of that.
 - Two comments seconds apart can start two sessions that act on the same comment.
 - Trello's search lags a few minutes behind label changes.
-- The game repo's copy on GitHub is out of date until it is pushed, so cloud sessions cannot yet see the current game.
